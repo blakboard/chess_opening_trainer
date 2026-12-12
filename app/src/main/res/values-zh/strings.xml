@@ -22,6 +22,21 @@
     <string name="feedback_not_in_book">着法合法，但不在本开局预定路线中，请重试或查看提示。</string>
     <string name="feedback_sideline">对手选择了 %1$s，这条路线你也已经准备过。</string>
 
+        <string name="practice_this_opening">练习这个开局</string>
+        <string name="first_move">第一步</string>
+        <string name="previous_move">上一步</string>
+        <string name="next_move">下一步</string>
+        <string name="last_move">最后一步</string>
+        <string name="moves">着法</string>
+        <string name="hide">隐藏</string>
+        <string name="show">显示</string>
+        <string name="open_source_page">打开来源页面</string>
+        <string name="eco">ECO %s</string>
+        <string name="popularity">热度 %s/5</string>
+        <string name="difficulty">难度 %s/5</string>
+        <string name="move_counter">第 %1$d 着 / 共 %2$d 着</string>
+
+
     <string name="btn_hint">提示</string>
     <string name="btn_restart">重新开始</string>
     <string name="btn_again">再来一次</string>

@@ -35,8 +35,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -63,7 +65,7 @@ fun StudyScreen(
     viewModel: StudyViewModel = viewModel { StudyViewModel(createSavedStateHandle(), AppContainer.repository) },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    var isMoveListVisible by rememberSaveable { mutableStateOf(value = true) }
+    var isMoveListVisible by rememberSaveable { mutableStateOf(true) }
 
     Scaffold(topBar = { AppTopBar(state.opening.name, onBack) }) { padding ->
         BoardWithPanel(
@@ -82,8 +84,15 @@ fun StudyScreen(
                     modifier = Modifier.fillMaxWidth(),
                     contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
                 ) {
-                    Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-                    Text("Practice this opening",modifier = Modifier.padding(start = ButtonDefaults.IconSpacing))
+                    Icon(
+                        Icons.Filled.PlayArrow,
+                        contentDescription = null,
+                        modifier = Modifier.size(ButtonDefaults.IconSize)
+                    )
+                    Text(
+                        stringResource(R.string.practice_this_opening),
+                        modifier = Modifier.padding(start = ButtonDefaults.IconSpacing)
+                    )
                 }
             },
         ) {
@@ -108,6 +117,8 @@ fun StudyScreen(
 @Composable
 private fun OpeningSummary(opening: Opening) {
     val uriHandler = LocalUriHandler.current
+    val ctx = LocalContext.current
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -120,20 +131,29 @@ private fun OpeningSummary(opening: Opening) {
                 SideBadge(opening.side)
                 opening.eco?.let { eco ->
                     InfoPill(
-                        text = "ECO $eco",
-                        colors = PillColors(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurface),
+                        text = stringResource(R.string.eco, eco),
+                        colors = PillColors(
+                            MaterialTheme.colorScheme.surfaceContainerHighest,
+                            MaterialTheme.colorScheme.onSurface
+                        ),
                     )
                 }
                 opening.popularity?.let { popularity ->
                     InfoPill(
-                        text = "Popularity $popularity/5",
-                        colors = PillColors(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurface),
+                        text = stringResource(R.string.popularity, popularity),
+                        colors = PillColors(
+                            MaterialTheme.colorScheme.surfaceContainerHighest,
+                            MaterialTheme.colorScheme.onSurface
+                        ),
                     )
                 }
                 opening.difficulty?.let { difficulty ->
                     InfoPill(
-                        text = "Difficulty $difficulty/5",
-                        colors = PillColors(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurface),
+                        text = stringResource(R.string.difficulty, difficulty),
+                        colors = PillColors(
+                            MaterialTheme.colorScheme.surfaceContainerHighest,
+                            MaterialTheme.colorScheme.onSurface
+                        ),
                     )
                 }
             }
@@ -162,7 +182,7 @@ private fun OpeningSummary(opening: Opening) {
             }
             opening.url?.let { url ->
                 TextButton(onClick = { runCatching { uriHandler.openUri(url) } }) {
-                    Text("Open source page")
+                    Text(stringResource(R.string.open_source_page))
                 }
             }
         }
@@ -176,16 +196,36 @@ private fun NavigationButtons(state: StudyUiState, viewModel: StudyViewModel) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        StepButton(painterResource(R.drawable.ic_first_move), "First move", state.canGoBack, viewModel::goToStart)
-        StepButton(rememberVectorPainter(Icons.AutoMirrored.Filled.KeyboardArrowLeft), "Previous move", state.canGoBack, viewModel::goBack)
+        StepButton(
+            painterResource(R.drawable.ic_first_move),
+            stringResource(R.string.first_move),
+            state.canGoBack,
+            viewModel::goToStart
+        )
+        StepButton(
+            rememberVectorPainter(Icons.AutoMirrored.Filled.KeyboardArrowLeft),
+            stringResource(R.string.previous_move),
+            state.canGoBack,
+            viewModel::goBack
+        )
         Text(
-            "Move ${state.moveIndex} / ${state.line.moves.size}",
+            stringResource(R.string.move_counter, state.moveIndex, state.line.moves.size),
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center,
             modifier = Modifier.weight(1f),
         )
-        StepButton(rememberVectorPainter(Icons.AutoMirrored.Filled.KeyboardArrowRight), "Next move", state.canGoForward, viewModel::goForward)
-        StepButton(painterResource(R.drawable.ic_last_move), "Last move", state.canGoForward, viewModel::goToEnd)
+        StepButton(
+            rememberVectorPainter(Icons.AutoMirrored.Filled.KeyboardArrowRight),
+            stringResource(R.string.next_move),
+            state.canGoForward,
+            viewModel::goForward
+        )
+        StepButton(
+            painterResource(R.drawable.ic_last_move),
+            stringResource(R.string.last_move),
+            state.canGoForward,
+            viewModel::goToEnd
+        )
     }
 }
 
@@ -217,9 +257,13 @@ private fun LinePicker(lines: List<OpeningLine>, selectedIndex: Int, onSelect: (
 @Composable
 private fun MovesHeader(isExpanded: Boolean, onToggle: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text("Moves", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+        Text(
+            stringResource(R.string.moves),
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.weight(1f)
+        )
         TextButton(onClick = onToggle) {
-            Text(if (isExpanded) "Hide" else "Show")
+            Text(if (isExpanded) stringResource(R.string.hide) else stringResource(R.string.show))
             Icon(
                 if (isExpanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
                 contentDescription = null,
