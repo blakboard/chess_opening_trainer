@@ -57,6 +57,15 @@ fun OpeningCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+                opening.rating?.let { rating ->
+                    Text(
+                        rating,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 Text(
                     movePreview(opening.displayMoves, PREVIEW_PLY_COUNT) + " …",
                     style = MaterialTheme.typography.bodyMedium,

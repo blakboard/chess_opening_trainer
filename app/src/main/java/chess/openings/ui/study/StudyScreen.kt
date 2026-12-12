@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -103,21 +104,35 @@ fun StudyScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun OpeningSummary(opening: Opening) {
+    val uriHandler = LocalUriHandler.current
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 SideBadge(opening.side)
                 opening.eco?.let { eco ->
                     InfoPill(
                         text = "ECO $eco",
+                        colors = PillColors(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurface),
+                    )
+                }
+                opening.popularity?.let { popularity ->
+                    InfoPill(
+                        text = "Popularity $popularity/5",
+                        colors = PillColors(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurface),
+                    )
+                }
+                opening.difficulty?.let { difficulty ->
+                    InfoPill(
+                        text = "Difficulty $difficulty/5",
                         colors = PillColors(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurface),
                     )
                 }
@@ -144,6 +159,11 @@ private fun OpeningSummary(opening: Opening) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+            opening.url?.let { url ->
+                TextButton(onClick = { runCatching { uriHandler.openUri(url) } }) {
+                    Text("Open source page")
+                }
             }
         }
     }

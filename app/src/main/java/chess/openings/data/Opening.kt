@@ -35,6 +35,9 @@ data class Opening(
     val tags: List<String> = emptyList(),
     val notes: List<OpeningNote> = emptyList(),
     val origin: OpeningOrigin = OpeningOrigin.CATALOG,
+    val popularity: Int? = null,
+    val difficulty: Int? = null,
+    val url: String? = null,
 ) {
     val mainLine: OpeningLine = OpeningLine(MAIN_LINE_NAME, line)
     val lines: List<OpeningLine> = listOf(mainLine) + sidelines
@@ -48,6 +51,12 @@ data class Opening(
         eco?.let { "ECO $it" },
         kind?.takeIf { it.isNotBlank() },
         style?.takeIf { it.isNotBlank() },
+    ).joinToString(" · ").ifBlank { null }
+
+    /** "Popularity 5/5 · Difficulty 3/5", or null when the source has no numbers. */
+    val rating: String? = listOfNotNull(
+        popularity?.let { "Popularity $it/5" },
+        difficulty?.let { "Difficulty $it/5" },
     ).joinToString(" · ").ifBlank { null }
 
     fun isPlayerMove(index: Int): Boolean =

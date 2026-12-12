@@ -76,6 +76,9 @@ object OpeningJsonCatalog {
                 tags = stringList("tags"),
                 notes = notes(),
                 origin = OpeningOrigin.JSON,
+                popularity = optInt("popularity", 0).takeIf { it > 0 },
+                difficulty = optInt("difficulty", 0).takeIf { it > 0 },
+                url = optString("url").trim().ifBlank { null },
             )
         }.getOrNull()
     }
