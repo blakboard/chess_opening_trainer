@@ -88,9 +88,31 @@ AppContainer  the single repository instance shared by every screen, set up by
 `difficulty`, `description`, `white_ideas`, `black_ideas`, `traps`, `famous_players`, `history`
 and `url`.
 
+Every text field has an optional `_cn` twin: `name_cn`, `description_cn`, `white_ideas_cn`,
+`black_ideas_cn`, `traps_cn`, `history_cn`, plus the short ones `kind_cn`, `style_cn`, `tags_cn`
+and, for sidelines, `name_cn`/`description_cn`.
+
+- `OpeningJsonCatalog.load` asks the resources for the current locale. On `zh` (or `zh-Hans`,
+  `zh-CN`, `zh-TW`) it reads the `_cn` field and falls back to the English original when that
+  field is missing or empty; otherwise it reads the English field and ignores `_cn` entirely.
+  Missing translations therefore never break the screen — the entry just shows English.
+- The same rule covers note headings: 白方计划 / 黑方计划 / 陷阱 / 名家 / 历史 in Chinese,
+  White's plan / Black's plan / Traps / Famous players / History in English.
+- Coverage today: all 1,506 entries carry Chinese `kind`/`style`/`tags`, and every entry with
+  `white_ideas`, `black_ideas`, `traps` or `history` shows those in Chinese — the library reuses a
+  small set of plan/trap/history texts (66 / 69 / 40 / 7 distinct strings), so those are complete.
+  Descriptions are translated for the 329 most popular openings (every popularity 4 and 5 entry,
+  plus the first 40 of popularity 3) and still fall back to English
+  elsewhere. All 939 sideline names have `name_cn`, so the line picker is Chinese too; the per-line
+  `description` blurb in the asset is not shown by the app yet, so it is left untranslated. Add `*_cn` keys to extend coverage —
+  nothing else needs to change.
+
 - `OpeningJsonCatalog` reads the asset, strips the move numbers (`1.c4 Nf6` -> `c4 Nf6`), maps
   `side` to white/black and builds `Opening` objects. Lines that chesslib cannot parse are skipped
   instead of crashing the app.
+- The nine curated openings are hand-written in `OpeningCatalog.kt`; their Chinese text lives in the
+  `CHINESE` map in the same file and is applied by `OpeningCatalog.localized(chinese)`, which
+  `AppContainer` calls with `AppLanguage.isChinese(context)`.
 - `RoomOpeningRepository` starts with the nine curated openings and swaps in the full library once
   the background parse finishes (`isLoadingOpenings` drives the small progress row in the list).
 - The list gets an extra `SideFilter` row: **All / Play as White / Play as Black**. Everything from

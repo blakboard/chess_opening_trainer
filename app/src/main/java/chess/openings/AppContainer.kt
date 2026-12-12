@@ -1,6 +1,8 @@
 package chess.openings
 
 import android.content.Context
+import chess.openings.data.AppLanguage
+import chess.openings.data.OpeningCatalog
 import chess.openings.data.OpeningJsonCatalog
 import chess.openings.data.OpeningRepository
 import chess.openings.data.local.OpeningDatabase
@@ -28,6 +30,7 @@ object AppContainer {
         repository = RoomOpeningRepository(
             dao = database.practiceResultDao(),
             scope = applicationScope,
+            catalog = OpeningCatalog.localized(AppLanguage.isChinese(appContext)),
             extraOpeningsLoader = {
                 withContext(Dispatchers.IO) { OpeningJsonCatalog.load(appContext) }
             },

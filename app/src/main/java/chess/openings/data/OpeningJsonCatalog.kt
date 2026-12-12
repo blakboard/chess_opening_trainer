@@ -38,30 +38,42 @@ object OpeningJsonCatalog {
 
     @Volatile
     private var cached: List<Opening>? = null
+
+    @Volatile
+    private var cachedChinese: List<Opening>? = null
+
     private val cacheLock = Any()
 
     /**
-     * Reads and parses the asset once per process. Never throws: a broken file
-     * simply yields an empty list.
+     * Reads and parses the asset once per process, in the language the system asks
+     * for. Never throws: a broken file simply yields an empty list.
      */
     fun load(context: Context): List<Opening> {
-        cached?.let { return it }
+        val chinese = AppLanguage.isChinese(context)
+        val cachedForLanguage = if (chinese) cachedChinese else cached
+        cachedForLanguage?.let { return it }
         return synchronized(cacheLock) {
-            cached ?: parseAsset(context.applicationContext).also { cached = it }
+            val alreadyParsed = if (chinese) cachedChinese else cached
+            alreadyParsed ?: parseAsset(context.applicationContext, chinese).also {
+                if (chinese) cachedChinese = it else cached = it
+            }
         }
     }
 
-    /** Drops the cached list; call it after replacing the asset during development. */
+    /** Drops the cached lists; call it after replacing the asset during development. */
     fun invalidate() {
-        synchronized(cacheLock) { cached = null }
+        synchronized(cacheLock) {
+            cached = null
+            cachedChinese = null
+        }
     }
 
-    private fun parseAsset(context: Context): List<Opening> {
+    private fun parseAsset(context: Context, chinese: Boolean): List<Opening> {
         val json = runCatching {
             context.assets.open(ASSET_FILE).bufferedReader().use { it.readText() }
         }.getOrNull() ?: return emptyList()
         val reservedIds = OpeningCatalog.OPENINGS.mapTo(HashSet()) { it.id }
-        return parse(json, reservedIds)
+        return parse(json, reservedIds, chinese = chinese)
     }
 
     /**
@@ -75,13 +87,14 @@ object OpeningJsonCatalog {
         json: String,
         reservedIds: Set<String> = emptySet(),
         maxLinePly: Int = Int.MAX_VALUE,
+        chinese: Boolean = false,
     ): List<Opening> {
         val array = runCatching { JSONArray(json) }.getOrNull() ?: return emptyList()
         val usedIds = HashSet<String>(reservedIds)
         val openings = ArrayList<Opening>(array.length())
         for (index in 0 until array.length()) {
             val entry = array.optJSONObject(index) ?: continue
-            val opening = entry.toOpening(usedIds, maxLinePly) ?: continue
+            val opening = entry.toOpening(usedIds, maxLinePly, chinese) ?: continue
             openings += opening
         }
         return openings
@@ -102,8 +115,12 @@ object OpeningJsonCatalog {
         return if (tokens.size <= maxPly) san else tokens.take(maxPly).joinToString(" ")
     }
 
-    private fun JSONObject.toOpening(usedIds: MutableSet<String>, maxPly: Int): Opening? {
-        val name = optString("name").trim()
+    private fun JSONObject.toOpening(
+        usedIds: MutableSet<String>,
+        maxPly: Int,
+        chinese: Boolean,
+    ): Opening? {
+        val name = localized("name", chinese)
         if (name.isEmpty()) return null
         val eco = optString("eco").trim()
         val san = cutToPly(normalizedMoves(optString("moves")), maxPly)
@@ -113,15 +130,15 @@ object OpeningJsonCatalog {
             Opening(
                 id = resolveId(usedIds, name, eco, optId),
                 name = name,
-                description = optString("description").trim(),
+                description = localized("description", chinese),
                 side = side(optString("side")),
                 line = san,
-                sidelines = sidelines(maxPly),
+                sidelines = sidelines(maxPly, chinese),
                 eco = eco.ifBlank { null },
-                style = optString("style").trim().ifBlank { null },
-                kind = optString("kind").trim().ifBlank { null },
-                tags = stringList("tags"),
-                notes = notes(),
+                style = localized("style", chinese).ifBlank { null },
+                kind = localized("kind", chinese).ifBlank { null },
+                tags = localizedList("tags", chinese),
+                notes = notes(chinese),
                 origin = OpeningOrigin.JSON,
                 popularity = optInt("popularity", 0).takeIf { it > 0 },
                 difficulty = optInt("difficulty", 0).takeIf { it > 0 },
@@ -131,14 +148,14 @@ object OpeningJsonCatalog {
     }
 
     /** Reads `sidelines`, drops broken/duplicate entries and orders by `ply`. */
-    private fun JSONObject.sidelines(maxPly: Int): List<OpeningLine> {
+    private fun JSONObject.sidelines(maxPly: Int, chinese: Boolean): List<OpeningLine> {
         val array = optJSONArray("sidelines") ?: return emptyList()
         if (array.length() == 0) return emptyList()
 
         val parsed = ArrayList<Triple<Int, Int, OpeningLine>>(array.length())
         for (index in 0 until array.length()) {
             val obj = array.optJSONObject(index) ?: continue
-            val name = obj.optString("name").trim()
+            val name = obj.localized("name", chinese)
             if (name.isEmpty()) continue
             val san = cutToPly(normalizedMoves(obj.optString("moves")), maxPly)
             if (san.isEmpty()) continue
@@ -153,18 +170,54 @@ object OpeningJsonCatalog {
             .map { it.third }
     }
 
-    private fun JSONObject.notes(): List<OpeningNote> = buildList {
-        note("White's plan", optString("white_ideas"))?.let { add(it) }
-        note("Black's plan", optString("black_ideas"))?.let { add(it) }
-        val traps = stringList("traps")
-        if (traps.isNotEmpty()) add(OpeningNote("Traps", traps.joinToString("\n") { "• $it" }))
-        val players = stringList("famous_players")
-        if (players.isNotEmpty()) add(OpeningNote("Famous players", players.joinToString(", ")))
-        note("History", optString("history"))?.let { add(it) }
+    private fun JSONObject.notes(chinese: Boolean): List<OpeningNote> = buildList {
+        note(title("white_plan", "White's plan", chinese), localized("white_ideas", chinese))?.let { add(it) }
+        note(title("black_plan", "Black's plan", chinese), localized("black_ideas", chinese))?.let { add(it) }
+        val traps = localizedList("traps", chinese)
+        if (traps.isNotEmpty()) {
+            add(OpeningNote(title("traps", "Traps", chinese), traps.joinToString("\n") { "• $it" }))
+        }
+        val players = localizedList("famous_players", chinese)
+        if (players.isNotEmpty()) {
+            add(OpeningNote(title("players", "Famous players", chinese), players.joinToString(", ")))
+        }
+        note(title("history", "History", chinese), localized("history", chinese))?.let { add(it) }
+    }
+
+    private fun title(key: String, english: String, chinese: Boolean): String {
+        if (!chinese) return english
+        return when (key) {
+            "white_plan" -> "白方计划"
+            "black_plan" -> "黑方计划"
+            "traps" -> "陷阱"
+            "players" -> "名家"
+            else -> "历史"
+        }
     }
 
     private fun note(title: String, text: String): OpeningNote? =
         text.trim().takeIf { it.isNotEmpty() }?.let { OpeningNote(title, it) }
+
+    /**
+     * `name` when the UI is English, `name_cn` when the system language is Chinese —
+     * falling back to the English text when a translation is missing, so a partly
+     * translated dataset still renders.
+     */
+    private fun JSONObject.localized(key: String, chinese: Boolean): String {
+        if (chinese) {
+            val translated = optString("${key}_cn").trim()
+            if (translated.isNotEmpty()) return translated
+        }
+        return optString(key).trim()
+    }
+
+    private fun JSONObject.localizedList(key: String, chinese: Boolean): List<String> {
+        if (chinese) {
+            val translated = stringList("${key}_cn")
+            if (translated.isNotEmpty()) return translated
+        }
+        return stringList(key)
+    }
 
     private fun JSONObject.stringList(key: String): List<String> {
         val array = optJSONArray(key) ?: return emptyList()

@@ -3,6 +3,65 @@ package chess.openings.data
 import chess.openings.model.PieceColor
 
 object OpeningCatalog {
+
+    private class Chinese(
+        val name: String,
+        val description: String,
+        val sidelines: Map<String, String> = emptyMap(),
+    )
+
+    /** The nine curated openings in Chinese, keyed by id. English stays in [OPENINGS]. */
+    private val CHINESE: Map<String, Chinese> = mapOf(
+        "italian" to Chinese(
+            name = "意大利开局：宁静局",
+            description = "宁静局：先出子、易位，再用 c3 与 d3 慢慢搭起阵形。",
+            sidelines = mapOf(
+                "3...Nf6 Two Knights" to "3...Nf6 双马防御",
+                "2...d6 Philidor" to "2...d6 菲利多尔防御",
+            ),
+        ),
+        "ruy-lopez" to Chinese(
+            name = "西班牙开局：封闭",
+            description = "用 Bb5 压住 e5 的防守者，随后把象退到 b3。",
+        ),
+        "sicilian-najdorf" to Chinese(
+            name = "西西里防御：纳伊多夫",
+            description = "黑方对 1.e4 最尖锐的应法；...a6 不让白马进 b5。",
+            sidelines = mapOf(
+                "2.c3 Alapin" to "2.c3 阿拉平变例",
+                "3.Bb5+ Moscow" to "3.Bb5+ 莫斯科变例",
+            ),
+        ),
+        "french-advance" to Chinese(
+            name = "法国防御：推进变例",
+            description = "白方用 e5 抢空间；黑方以 ...c5、...Nc6、...Qb6 打击 d4 兵。",
+        ),
+        "caro-kann-classical" to Chinese(
+            name = "卡罗-康防御：古典变例",
+            description = "黑方结构稳固；光格象赶在 ...e6 之前出来。",
+        ),
+        "qgd" to Chinese(
+            name = "拒后翼弃兵",
+            description = "古典主线：用 Bg5 牵住 f6 马，稳稳地出子。",
+        ),
+        "kings-indian" to Chinese(
+            name = "王翼印度防御",
+            description = "黑方让白方搭起大中心，再用 ...e5 反击。",
+        ),
+        "london" to Chinese(
+            name = "伦敦体系",
+            description = "与其说是一条线路，不如说是一个阵形：Bf4、e3、c3、Nbd2，几乎对什么都适用。",
+            sidelines = mapOf(
+                "2...c5" to "2...c5",
+                "1...Nf6 King's Indian setup" to "1...Nf6 王翼印度阵形",
+            ),
+        ),
+        "english" to Chinese(
+            name = "英格兰开局：西西里镜像",
+            description = "1.c4 e5 之后，白方等于多走一步的西西里。",
+        ),
+    )
+
     val OPENINGS: List<Opening> = listOf(
         Opening(
             id = "italian",
@@ -80,4 +139,22 @@ object OpeningCatalog {
             line = "c4 e5 Nc3 Nf6 g3 d5 cxd5 Nxd5 Bg2 Nb6",
         ),
     )
+
+    /**
+     * The curated nine, in Chinese when the system asks for it. Line names are translated
+     * too, so practice progress recorded in one language does not match the other.
+     */
+    fun localized(chinese: Boolean): List<Opening> {
+        if (!chinese) return OPENINGS
+        return OPENINGS.map { opening ->
+            val translated = CHINESE[opening.id] ?: return@map opening
+            opening.copy(
+                name = translated.name,
+                description = translated.description,
+                sidelines = opening.sidelines.map { line ->
+                    translated.sidelines[line.name]?.let { line.copy(name = it) } ?: line
+                },
+            )
+        }
+    }
 }

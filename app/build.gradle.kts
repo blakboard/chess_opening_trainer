@@ -43,4 +43,6 @@ dependencies {
     implementation(libs.chesslib)
     debugImplementation(libs.androidx.compose.ui.tooling)
     testImplementation(libs.junit)
+    // Real org.json for JVM tests: the android.jar stub throws on every call.
+    testImplementation("org.json:json:20250107")
 }
