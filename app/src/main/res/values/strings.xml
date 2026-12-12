@@ -12,8 +12,10 @@
     <string name="practice_title">Practice: %1$s</string>
     <string name="practice_opponent_thinking">Opponent is thinking…</string>
     <string name="practice_your_move">Your move as %1$s</string>
+    <string name="exit">Exit</string>
 
-        <string name="practice_this_opening">Practice this opening</string>
+
+    <string name="practice_this_opening">Practice this opening</string>
         <string name="first_move">First move</string>
         <string name="previous_move">Previous move</string>
         <string name="next_move">Next move</string>

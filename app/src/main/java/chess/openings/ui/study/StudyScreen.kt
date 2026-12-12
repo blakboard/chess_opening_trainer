@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.ExitToApp
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.PlayArrow
@@ -67,7 +68,12 @@ fun StudyScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var isMoveListVisible by rememberSaveable { mutableStateOf(true) }
 
-    Scaffold(topBar = { AppTopBar(state.opening.name, onBack) }) { padding ->
+    Scaffold(
+        topBar = {
+            // 去掉左上角返回箭头：只传标题，不再传 onBack 给 AppTopBar
+            AppTopBar(title = state.opening.name, onBack = null)
+        }
+    ) { padding ->
         BoardWithPanel(
             modifier = Modifier.padding(padding),
             board = { boardModifier ->
@@ -79,20 +85,40 @@ fun StudyScreen(
                 )
             },
             footer = {
-                Button(
-                    onClick = { onPractice(state.opening.id) },
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(
-                        Icons.Filled.PlayArrow,
-                        contentDescription = null,
-                        modifier = Modifier.size(ButtonDefaults.IconSize)
-                    )
-                    Text(
-                        stringResource(R.string.practice_this_opening),
-                        modifier = Modifier.padding(start = ButtonDefaults.IconSpacing)
-                    )
+                    Button(
+                        onClick = { onPractice(state.opening.id) },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+                    ) {
+                        Icon(
+                            Icons.Filled.PlayArrow,
+                            contentDescription = null,
+                            modifier = Modifier.size(ButtonDefaults.IconSize)
+                        )
+                        Text(
+                            stringResource(R.string.practice_this_opening),
+                            modifier = Modifier.padding(start = ButtonDefaults.IconSpacing)
+                        )
+                    }
+                    Button(
+                        onClick = onBack,
+                        modifier = Modifier.weight(1f),
+                        contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+                    ) {
+                        Icon(
+                            Icons.Filled.ExitToApp,
+                            contentDescription = null,
+                            modifier = Modifier.size(ButtonDefaults.IconSize)
+                        )
+                        Text(
+                            stringResource(R.string.exit),
+                            modifier = Modifier.padding(start = ButtonDefaults.IconSpacing)
+                        )
+                    }
                 }
             },
         ) {
