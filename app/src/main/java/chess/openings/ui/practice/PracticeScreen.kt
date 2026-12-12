@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
@@ -54,7 +55,6 @@ import chess.openings.ui.components.PillColors
 import chess.openings.ui.components.SquareHighlight
 import chess.openings.ui.components.displayName
 import chess.openings.ui.components.lastMoveHighlights
-import chess.openings.ui.components.mistakeCount
 
 private val FEEDBACK_MIN_HEIGHT = 88.dp
 
@@ -85,7 +85,12 @@ fun PracticeScreen(
         }
     }
 
-    Scaffold(topBar = { AppTopBar("Practice: ${state.opening.name}", onBack) }) { padding ->
+    Scaffold(topBar = {
+        AppTopBar(
+            title = stringResource(R.string.practice_title, state.opening.name),
+            onBack = onBack
+        )
+    }) { padding ->
         BoardWithPanel(
             modifier = Modifier.padding(padding),
             board = { boardModifier ->
@@ -99,7 +104,11 @@ fun PracticeScreen(
             },
         ) {
             if (state.isFinished) {
-                ResultCard(state = state, onAgain = viewModel::restart, onBackToList = onBackToList)
+                ResultCard(
+                    state = state,
+                    onAgain = viewModel::restart,
+                    onBackToList = onBackToList
+                )
             } else {
                 StatusLine(state)
                 FeedbackBanner(state.feedback, state.opening.name)
@@ -118,12 +127,21 @@ fun PracticeScreen(
 
 @Composable
 private fun StatusLine(state: PracticeUiState) {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         if (state.isOpponentThinking) {
             CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-            Text("Opponent is thinking…", style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.practice_opponent_thinking),
+                style = MaterialTheme.typography.titleMedium
+            )
         } else {
-            Text("Your move as ${state.opening.side.displayName()}", style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.practice_your_move, state.opening.side.displayName()),
+                style = MaterialTheme.typography.titleMedium
+            )
         }
     }
 }
@@ -145,7 +163,10 @@ private fun FeedbackBanner(feedback: MoveFeedback?, drillName: String) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(style.icon, contentDescription = null)
-            Text(feedbackText(feedback, drillName), style = MaterialTheme.typography.bodyMedium)
+            Text(
+                feedbackText(feedback, drillName),
+                style = MaterialTheme.typography.bodyMedium
+            )
         }
     }
 }
@@ -162,25 +183,45 @@ private fun bannerStyle(feedback: MoveFeedback?): BannerStyle {
     }
 }
 
+@Composable
 private fun feedbackText(feedback: MoveFeedback?, drillName: String): String = when (feedback) {
-    null -> "Tap one of your pieces, then a marked square to move it."
-    MoveFeedback.BookMove -> "Book move."
-    is MoveFeedback.OtherOpening -> "Good move. It leads to the ${feedback.openingName}, but this drill is the $drillName. Try again."
-    MoveFeedback.NotInBook -> "Legal, but not a book move here. Try again or take a hint."
-    is MoveFeedback.OpponentSideline -> "Your opponent went for the ${feedback.lineName}. You prepared for this one too."
+    null -> stringResource(R.string.feedback_tap_piece)
+    MoveFeedback.BookMove -> stringResource(R.string.feedback_book_move)
+    is MoveFeedback.OtherOpening -> stringResource(R.string.feedback_other_opening, feedback.openingName, drillName)
+    MoveFeedback.NotInBook -> stringResource(R.string.feedback_not_in_book)
+    is MoveFeedback.OpponentSideline -> stringResource(R.string.feedback_sideline, feedback.lineName)
 }
 
 @Composable
 private fun PracticeButtons(onHint: () -> Unit, onRestart: () -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        IconTextButton(painterResource(R.drawable.ic_hint), "Hint", onHint, Modifier.weight(1f))
-        IconTextButton(rememberVectorPainter(Icons.Filled.Refresh), "Restart", onRestart, Modifier.weight(1f))
+        IconTextButton(
+            painterResource(R.drawable.ic_hint),
+            stringResource(R.string.btn_hint),
+            onHint,
+            Modifier.weight(1f)
+        )
+        IconTextButton(
+            rememberVectorPainter(Icons.Filled.Refresh),
+            stringResource(R.string.btn_restart),
+            onRestart,
+            Modifier.weight(1f)
+        )
     }
 }
 
 @Composable
-private fun IconTextButton(icon: Painter, text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    OutlinedButton(onClick = onClick, modifier = modifier, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
+private fun IconTextButton(
+    icon: Painter,
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier,
+        contentPadding = ButtonDefaults.ButtonWithIconContentPadding
+    ) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
         Text(text, modifier = Modifier.padding(start = ButtonDefaults.IconSpacing))
     }
@@ -195,13 +236,20 @@ private fun ScoreRow(mistakes: Int, hintsUsed: Int) {
         PillColors(colors.errorContainer, colors.onErrorContainer)
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        InfoPill("Mistakes: $mistakes", mistakeColors)
-        InfoPill("Hints: $hintsUsed", PillColors(colors.surfaceContainerHighest, colors.onSurfaceVariant))
+        InfoPill(stringResource(R.string.pill_mistakes, mistakes), mistakeColors)
+        InfoPill(
+            stringResource(R.string.pill_hints, hintsUsed),
+            PillColors(colors.surfaceContainerHighest, colors.onSurfaceVariant)
+        )
     }
 }
 
 @Composable
-private fun ResultCard(state: PracticeUiState, onAgain: () -> Unit, onBackToList: () -> Unit) {
+private fun ResultCard(
+    state: PracticeUiState,
+    onAgain: () -> Unit,
+    onBackToList: () -> Unit
+) {
     val isPerfect = state.mistakes == 0
     ElevatedCard(
         modifier = Modifier.fillMaxWidth(),
@@ -210,33 +258,68 @@ private fun ResultCard(state: PracticeUiState, onAgain: () -> Unit, onBackToList
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         ),
     ) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(
+            Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Icon(
                     if (isPerfect) Icons.Filled.Star else Icons.Filled.CheckCircle,
                     contentDescription = null,
                     modifier = Modifier.size(32.dp),
                 )
-                Text("Line complete!", style = MaterialTheme.typography.headlineSmall)
+                Text(
+                    stringResource(R.string.result_complete),
+                    style = MaterialTheme.typography.headlineSmall
+                )
             }
             Text(state.line.name, style = MaterialTheme.typography.titleMedium)
-            Text(resultText(state.mistakes), style = MaterialTheme.typography.bodyLarge)
-            Text("Hints used: ${state.hintsUsed}", style = MaterialTheme.typography.labelLarge)
+            Text(
+                resultText(mistakes = state.mistakes),
+                style = MaterialTheme.typography.bodyLarge
+            )
+            Text(
+                stringResource(R.string.result_hints_used, state.hintsUsed),
+                style = MaterialTheme.typography.labelLarge
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onAgain, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
-                    Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-                    Text("Again", modifier = Modifier.padding(start = ButtonDefaults.IconSpacing))
+                Button(
+                    onClick = onAgain,
+                    contentPadding = ButtonDefaults.ButtonWithIconContentPadding
+                ) {
+                    Icon(
+                        Icons.Filled.Refresh,
+                        contentDescription = null,
+                        modifier = Modifier.size(ButtonDefaults.IconSize)
+                    )
+                    Text(
+                        stringResource(R.string.btn_again),
+                        modifier = Modifier.padding(start = ButtonDefaults.IconSpacing)
+                    )
                 }
-                OutlinedButton(onClick = onBackToList) { Text("Back to list") }
+                OutlinedButton(onClick = onBackToList) {
+                    Text(stringResource(R.string.btn_back_to_list))
+                }
             }
         }
     }
 }
 
+@Composable
 private fun resultText(mistakes: Int): String =
-    if (mistakes == 0) "Perfect, no mistakes." else "${mistakeCount(mistakes)}. One more run?"
+    if (mistakes == 0) {
+        stringResource(R.string.result_perfect)
+    } else {
+        stringResource(R.string.result_has_mistakes, mistakes)
+    }
 
-private fun practiceHighlights(state: PracticeUiState, selectedSquare: String?): Map<String, SquareHighlight> = buildMap {
+private fun practiceHighlights(
+    state: PracticeUiState,
+    selectedSquare: String?
+): Map<String, SquareHighlight> = buildMap {
     putAll(lastMoveHighlights(state.lastMove))
     selectedSquare?.let { selected ->
         state.position.targetsFrom(selected).forEach { put(it, SquareHighlight.TARGET) }

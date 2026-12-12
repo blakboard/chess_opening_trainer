@@ -14,12 +14,22 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import chess.openings.R
 import chess.openings.data.Opening
 import chess.openings.data.OpeningProgress
 
 private const val PREVIEW_PLY_COUNT = 6
+
+@Composable
+fun mistakeCountText(mistakes: Int): String =
+    if (mistakes == 1) {
+        stringResource(R.string.card_mistake_singular)
+    } else {
+        stringResource(R.string.card_mistake_plural, mistakes)
+    }
 
 @Composable
 fun OpeningCard(
@@ -88,13 +98,13 @@ private fun ProgressRow(progress: OpeningProgress?, modifier: Modifier = Modifie
     ) {
         if (progress == null) {
             InfoPill(
-                text = "Not practiced yet",
+                text = stringResource(R.string.card_not_practiced),
                 colors = PillColors(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurfaceVariant),
             )
         } else {
             BestResultPill(progress.bestMistakes)
             Text(
-                "Practiced ${progress.attempts}× · last: ${progress.lastMistakes}",
+                stringResource(R.string.card_practiced, progress.attempts, mistakeCountText(progress.lastMistakes)),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -106,21 +116,24 @@ private fun ProgressRow(progress: OpeningProgress?, modifier: Modifier = Modifie
 private fun BestResultPill(bestMistakes: Int) {
     if (bestMistakes == 0) {
         InfoPill(
-            text = "Best: no mistakes",
+            text = stringResource(R.string.card_best_no_mistakes),
             colors = PillColors(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer),
             icon = Icons.Filled.Star,
         )
     } else {
         InfoPill(
-            text = "Best: ${mistakeCount(bestMistakes)}",
+            text = stringResource(R.string.card_best_mistakes, mistakeCountText(bestMistakes)),
             colors = PillColors(MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer),
         )
     }
 }
 
+@Composable
 private fun sideAndLinesText(opening: Opening): String {
-    val side = "Play as ${opening.side.displayName()}"
-    return if (opening.lines.size > 1) "$side · ${opening.lines.size} lines" else side
+    val sideText = opening.side.displayName()
+    return if (opening.lines.size == 1) {
+        stringResource(R.string.card_lines_single, sideText)
+    } else {
+        stringResource(R.string.card_lines_plural, sideText, opening.lines.size)
+    }
 }
-
-fun mistakeCount(mistakes: Int): String = if (mistakes == 1) "1 mistake" else "$mistakes mistakes"

@@ -9,7 +9,39 @@
     <string name="side_filter_all">All</string>
     <string name="side_filter_white">Play as White</string>
     <string name="side_filter_black">Play as Black</string>
+    <string name="practice_title">Practice: %1$s</string>
+    <string name="practice_opponent_thinking">Opponent is thinking…</string>
+    <string name="practice_your_move">Your move as %1$s</string>
 
+    <string name="feedback_tap_piece">Tap one of your pieces, then a marked square to move it.</string>
+    <string name="feedback_book_move">Book move.</string>
+    <string name="feedback_other_opening">Good move. It leads to the %1$s, but this drill is the %2$s. Try again.</string>
+    <string name="feedback_not_in_book">Legal, but not a book move here. Try again or take a hint.</string>
+    <string name="feedback_sideline">Your opponent went for the %1$s. You prepared for this one too.</string>
+
+    <string name="btn_hint">Hint</string>
+    <string name="btn_restart">Restart</string>
+    <string name="btn_again">Again</string>
+    <string name="btn_back_to_list">Back to list</string>
+
+    <string name="pill_mistakes">Mistakes: %1$d</string>
+    <string name="pill_hints">Hints: %1$d</string>
+
+    <string name="result_complete">Line complete!</string>
+    <string name="result_perfect">Perfect, no mistakes.</string>
+    <string name="result_has_mistakes">%1$d mistake(s). One more run?</string>
+    <string name="result_hints_used">Hints used: %1$d</string>
+
+    <string name="card_not_practiced">Not practiced yet</string>
+    <string name="card_best_no_mistakes">Best: no mistakes</string>
+    <string name="card_best_mistakes">Best: %1$d</string>
+    <string name="card_mistake_singular">1 mistake</string>
+    <string name="card_mistake_plural">%1$d mistakes</string>
+    <string name="card_practiced">Practiced %1$d× · last: %2$s</string>
+    <string name="card_side_white">Play as White</string>
+    <string name="card_side_black">Play as Black</string>
+    <string name="card_lines_single">%1$s · 1 line</string>
+    <string name="card_lines_plural">%1$s · %2$d lines</string>
 
 
     <string name="search_hint_opening">Search by name, ECO or move, e.g. Najdorf</string>
