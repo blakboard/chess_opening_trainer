@@ -1,7 +1,6 @@
 package chess.openings.ui.practice
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -9,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
@@ -28,7 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -66,7 +66,7 @@ fun PracticeScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var selectedSquare by rememberSaveable(state.moveIndex) { mutableStateOf<String?>(null) }
-    val highlights = remember(state, selectedSquare) { practiceHighlights(state, selectedSquare) }
+    val highlights = practiceHighlights(state, selectedSquare)
 
     fun onSquareClick(square: String) {
         val selected = selectedSquare
@@ -88,7 +88,7 @@ fun PracticeScreen(
     Scaffold(topBar = {
         AppTopBar(
             title = stringResource(R.string.practice_title, state.opening.name),
-            onBack = onBack
+            onBack = null
         )
     }) { padding ->
         BoardWithPanel(
@@ -107,12 +107,17 @@ fun PracticeScreen(
                 ResultCard(
                     state = state,
                     onAgain = viewModel::restart,
-                    onBackToList = onBackToList
+                    onBackToList = onBackToList,
+                    onExit = onBack
                 )
             } else {
                 StatusLine(state)
                 FeedbackBanner(state.feedback, state.opening.name)
-                PracticeButtons(onHint = viewModel::onHint, onRestart = viewModel::restart)
+                PracticeButtons(
+                    onHint = viewModel::onHint,
+                    onRestart = viewModel::restart,
+                    onExit = onBack
+                )
                 ScoreRow(mistakes = state.mistakes, hintsUsed = state.hintsUsed)
             }
             if (state.moveIndex > 0) {
@@ -193,7 +198,7 @@ private fun feedbackText(feedback: MoveFeedback?, drillName: String): String = w
 }
 
 @Composable
-private fun PracticeButtons(onHint: () -> Unit, onRestart: () -> Unit) {
+private fun PracticeButtons(onHint: () -> Unit, onRestart: () -> Unit, onExit: () -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         IconTextButton(
             painterResource(R.drawable.ic_hint),
@@ -205,6 +210,12 @@ private fun PracticeButtons(onHint: () -> Unit, onRestart: () -> Unit) {
             rememberVectorPainter(Icons.Filled.Refresh),
             stringResource(R.string.btn_restart),
             onRestart,
+            Modifier.weight(1f)
+        )
+        IconTextButton(
+            rememberVectorPainter(Icons.AutoMirrored.Filled.ExitToApp),
+            stringResource(R.string.exit),
+            onExit,
             Modifier.weight(1f)
         )
     }
@@ -248,7 +259,8 @@ private fun ScoreRow(mistakes: Int, hintsUsed: Int) {
 private fun ResultCard(
     state: PracticeUiState,
     onAgain: () -> Unit,
-    onBackToList: () -> Unit
+    onBackToList: () -> Unit,
+    onExit: () -> Unit
 ) {
     val isPerfect = state.mistakes == 0
     ElevatedCard(
@@ -258,7 +270,7 @@ private fun ResultCard(
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         ),
     ) {
-        Column(
+        androidx.compose.foundation.layout.Column(
             Modifier.padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -302,6 +314,17 @@ private fun ResultCard(
                 }
                 OutlinedButton(onClick = onBackToList) {
                     Text(stringResource(R.string.btn_back_to_list))
+                }
+                OutlinedButton(onClick = onExit) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.ExitToApp,
+                        contentDescription = null,
+                        modifier = Modifier.size(ButtonDefaults.IconSize)
+                    )
+                    Text(
+                        stringResource(R.string.exit),
+                        modifier = Modifier.padding(start = ButtonDefaults.IconSpacing)
+                    )
                 }
             }
         }
