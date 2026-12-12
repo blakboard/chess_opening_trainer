@@ -29,6 +29,11 @@ move you make is graded against the line.
   Hint highlights the piece to move. When the line ends, a result card shows your mistakes and
   hints, and the list saves your best result. Progress is stored on the device and survives
   closing the app.
+- Sound: six clips in `res/raw` play through a single `SoundPool`. A quiet move plays `move`,
+  a capture `capture`, castling `castle`. In practice the book move also plays `right` 0.14 s
+  later, a move into another opening plays `right`, any other move `wrong`, and the end of the
+  line plays `done`. Study plays the move sound of the step it takes, forward or backward, so
+  the board and the audio always agree.
 - Light and dark themes in the board's green.
 
 ## Architecture
@@ -70,6 +75,11 @@ AppContainer  the single repository instance shared by every screen, set up by
 - Persistence (Part 2): every finished practice run is stored as a row in a Room table.
   `RoomOpeningRepository` folds those rows into each opening's progress and exposes it as the same
   `StateFlow` the earlier in-memory version had, so no screen or ViewModel had to change.
+- Sound: `SoundEffect` names the six clips and maps a coordinate move to `move` / `capture` /
+  `castle` from the position before it. `SoundPlayer` is the interface the ViewModels call and
+  `SoundPoolPlayer` the Android implementation, created once in `AppContainer`, so rotation
+  keeps playing and the composables stay stateless.
+
 
 ## Openings data
 

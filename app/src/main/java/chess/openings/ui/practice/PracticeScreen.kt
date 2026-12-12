@@ -62,7 +62,9 @@ private val FEEDBACK_MIN_HEIGHT = 88.dp
 fun PracticeScreen(
     onBack: () -> Unit,
     onBackToList: () -> Unit,
-    viewModel: PracticeViewModel = viewModel { PracticeViewModel(createSavedStateHandle(), AppContainer.repository) },
+    viewModel: PracticeViewModel = viewModel {
+        PracticeViewModel(createSavedStateHandle(), AppContainer.repository, AppContainer.sounds)
+    },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var selectedSquare by rememberSaveable(state.moveIndex) { mutableStateOf<String?>(null) }

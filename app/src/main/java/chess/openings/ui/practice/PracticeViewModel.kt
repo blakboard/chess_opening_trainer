@@ -11,6 +11,9 @@ import chess.openings.data.PracticeResult
 import chess.openings.data.nextLineToPractice
 import chess.openings.model.ChessPosition
 import chess.openings.ui.requireOpening
+import chess.openings.ui.sound.SoundEffect
+import chess.openings.ui.sound.SoundPlayer
+import chess.openings.ui.sound.soundFor
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,6 +23,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 private const val OPPONENT_DELAY_MILLIS = 600L
+private const val CONFIRM_DELAY_MILLIS = 140L
 
 sealed interface MoveFeedback {
     data object BookMove : MoveFeedback
@@ -50,6 +54,7 @@ data class PracticeUiState(
 class PracticeViewModel(
     savedStateHandle: SavedStateHandle,
     private val repository: OpeningRepository,
+    private val sounds: SoundPlayer,
 ) : ViewModel() {
     private val opening = repository.requireOpening(savedStateHandle)
     private val _uiState = MutableStateFlow(newRun())
@@ -66,7 +71,9 @@ class PracticeViewModel(
         if (!state.canPlayerMove || !state.position.isLegal(attempt)) return
 
         if (attempt == state.expectedMove) {
+            val isLastMove = state.moveIndex == state.line.moves.lastIndex
             advance(MoveFeedback.BookMove)
+            if (!isLastMove) sounds.playDelayed(SoundEffect.RIGHT, CONFIRM_DELAY_MILLIS)
             playOpponentMoveIfDue()
         } else {
             rejectOffBookMove(attempt, to)
@@ -107,6 +114,7 @@ class PracticeViewModel(
                 it.copy(feedback = MoveFeedback.OtherOpening(otherOpening.name), wrongSquare = null)
             }
         }
+        sounds.play(if (otherOpening == null) SoundEffect.WRONG else SoundEffect.RIGHT)
     }
 
     private fun playOpponentMoveIfDue() {
@@ -124,6 +132,10 @@ class PracticeViewModel(
         if (state.moveIndex == state.sidelineStart) MoveFeedback.OpponentSideline(state.line.name) else state.feedback
 
     private fun advance(feedback: MoveFeedback?) {
+        val state = _uiState.value
+        state.line.moves.getOrNull(state.moveIndex)?.let { move ->
+            sounds.play(state.position.soundFor(move))
+        }
         _uiState.update {
             it.copy(
                 moveIndex = it.moveIndex + 1,
@@ -133,7 +145,10 @@ class PracticeViewModel(
                 isOpponentThinking = false,
             )
         }
-        if (_uiState.value.isFinished) saveResult()
+        if (_uiState.value.isFinished) {
+            sounds.play(SoundEffect.DONE)
+            saveResult()
+        }
     }
 
     private fun saveResult() {

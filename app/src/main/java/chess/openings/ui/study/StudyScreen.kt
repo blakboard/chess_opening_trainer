@@ -63,7 +63,9 @@ import chess.openings.ui.components.lastMoveHighlights
 fun StudyScreen(
     onBack: () -> Unit,
     onPractice: (String) -> Unit,
-    viewModel: StudyViewModel = viewModel { StudyViewModel(createSavedStateHandle(), AppContainer.repository) },
+    viewModel: StudyViewModel = viewModel {
+        StudyViewModel(createSavedStateHandle(), AppContainer.repository, AppContainer.sounds)
+    },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var isMoveListVisible by rememberSaveable { mutableStateOf(true) }
