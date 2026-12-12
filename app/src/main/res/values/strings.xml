@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Chess Puzzles</string>
+    <string name="app_name">Opening Trainer</string>
     <string name="no_puzzles">No puzzles available</string>
     <string name="opening_filter_any">Any move</string>
     <string name="opening_filter_e4">1.e4</string>

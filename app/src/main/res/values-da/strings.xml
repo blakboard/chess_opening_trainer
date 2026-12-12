@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Chess Puzzles</string>
+    <string name="app_name">Opening Trainer</string>
     <string name="no_puzzles">Der er ingen opgaver</string>
 
     <!-- The two tabs on every screen. -->
@@ -14,6 +14,20 @@
     <string name="practice_title">Practice: %1$s</string>
     <string name="practice_opponent_thinking">Opponent is thinking…</string>
     <string name="practice_your_move">Your move as %1$s</string>
+    <string name="exit">Exit</string>
+    <string name="practice_this_opening">Practice this opening</string>
+    <string name="first_move">First move</string>
+    <string name="previous_move">Previous move</string>
+    <string name="next_move">Next move</string>
+    <string name="last_move">Last move</string>
+    <string name="moves">Moves</string>
+    <string name="hide">Hide</string>
+    <string name="show">Show</string>
+    <string name="open_source_page">Open source page</string>
+    <string name="eco">ECO %s</string>
+    <string name="popularity">Popularity %s/5</string>
+    <string name="difficulty">Difficulty %s/5</string>
+    <string name="move_counter">Move %1$d / %2$d</string>
     <string name="feedback_tap_piece">Tap one of your pieces, then a marked square to move it.</string>
     <string name="feedback_book_move">Book move.</string>
     <string name="feedback_other_opening">Good move. It leads to the %1$s, but this drill is the %2$s. Try again.</string>

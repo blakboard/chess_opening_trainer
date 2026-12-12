@@ -3,7 +3,6 @@ package chess.openings.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -22,7 +21,6 @@ fun moveLabel(index: Int, move: String): String =
 fun movePreview(displayMoves: List<String>, plyCount: Int): String =
     displayMoves.take(plyCount).mapIndexed(::moveLabel).joinToString(" ")
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MoveList(
     moves: List<String>,

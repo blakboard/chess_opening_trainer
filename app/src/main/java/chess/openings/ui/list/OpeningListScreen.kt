@@ -2,7 +2,6 @@ package chess.openings.ui.list
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -18,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.Search
@@ -25,6 +25,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +39,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -47,7 +50,6 @@ import chess.openings.AppContainer
 import chess.openings.R
 import chess.openings.ui.components.AppTopBar
 import chess.openings.ui.components.OpeningCard
-import java.util.Locale
 
 private val CARD_MIN_WIDTH = 340.dp
 private val SEARCH_MIN_WIDTH = 320.dp
@@ -82,6 +84,7 @@ fun OpeningListScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+    val context = LocalContext.current
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -90,6 +93,14 @@ fun OpeningListScreen(
                 title = stringResource(R.string.title_opening_trainer),
                 scrollBehavior = scrollBehavior
             )
+        },
+        floatingActionButton = {
+            FloatingActionButton(onClick = {
+                // 退出当前 Activity
+                (context as? android.app.Activity)?.finish()
+            }) {
+                Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Exit")
+            }
         }
     ) { padding ->
         LazyVerticalGrid(
@@ -125,7 +136,6 @@ fun OpeningListScreen(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SearchAndFilters(
     searchState: TextFieldState,
@@ -168,16 +178,12 @@ private fun SearchAndFilters(
 
 @Composable
 private fun summaryText(state: OpeningListUiState): String {
-    // 注意：summaryText 是普通函数，不能直接调用 @Composable。
-    // 方案：把展示标签放到 UI 侧，这里先改成只输出数量；
-    // 如果你要保留带过滤名称的 summary，summaryText 改成 @Composable。
-    val matches = "%,d".format(Locale.getDefault(), state.items.size)
-    val total = "%,d".format(Locale.getDefault(), state.totalCount)
+    val matches = "%,d".format(LocalLocale.current.platformLocale, state.items.size)
+    val total = "%,d".format(LocalLocale.current.platformLocale, state.totalCount)
     val base = "$matches / $total openings"
     return if (state.isLoading) "$base · loading openings.json…" else base
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun <T> ChipRow(
     options: List<T>,

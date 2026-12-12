@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Chess Puzzles</string>
+    <string name="app_name">开局训练</string>
     <string name="no_puzzles">没有可用的谜题</string>
     <string name="card_not_practiced">尚未练习</string>
     <string name="card_best_no_mistakes">最佳：无失误</string>
