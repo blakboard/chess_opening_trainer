@@ -15,6 +15,12 @@ fun List<PracticeResult>.toProgressByOpening(): Map<String, OpeningProgress> =
 interface OpeningRepository {
     val progress: StateFlow<Map<String, OpeningProgress>>
 
+    /** The hand written catalog first, then the openings parsed from openings.json. */
+    val openings: StateFlow<List<Opening>>
+
+    /** True while openings.json is still being parsed in the background. */
+    val isLoadingOpenings: StateFlow<Boolean>
+
     fun getOpenings(): List<Opening>
 
     fun getOpening(id: String): Opening?

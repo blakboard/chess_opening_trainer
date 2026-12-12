@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import chess.openings.data.Opening
 import chess.openings.data.OpeningLine
+import chess.openings.data.OpeningOrigin
 import chess.openings.data.OpeningRepository
 import chess.openings.data.PracticeResult
 import chess.openings.data.nextLineToPractice
@@ -95,7 +96,9 @@ class PracticeViewModel(
     private fun rejectOffBookMove(attempt: String, to: String) {
         val state = _uiState.value
         val playedMoves = state.line.moves.take(state.moveIndex) + attempt
-        val otherOpening = repository.getOpenings().firstOrNull { it.id != opening.id && it.continuesWith(playedMoves) }
+        val otherOpening = repository.getOpenings().firstOrNull {
+            it.id != opening.id && it.origin == OpeningOrigin.CATALOG && it.continuesWith(playedMoves)
+        }
 
         _uiState.update {
             if (otherOpening == null) {

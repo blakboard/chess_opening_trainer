@@ -1,0 +1,62 @@
+[
+    {
+        "merged": "chess.openings.app-debug-38:/drawable_piece_white_rook.xml.flat",
+        "source": "chess.openings.app-main-40:/drawable/piece_white_rook.xml"
+    },
+    {
+        "merged": "chess.openings.app-debug-38:/drawable_ic_first_move.xml.flat",
+        "source": "chess.openings.app-main-40:/drawable/ic_first_move.xml"
+    },
+    {
+        "merged": "chess.openings.app-debug-38:/drawable_ic_hint.xml.flat",
+        "source": "chess.openings.app-main-40:/drawable/ic_hint.xml"
+    },
+    {
+        "merged": "chess.openings.app-debug-38:/drawable_piece_white_bishop.xml.flat",
+        "source": "chess.openings.app-main-40:/drawable/piece_white_bishop.xml"
+    },
+    {
+        "merged": "chess.openings.app-debug-38:/drawable_piece_white_king.xml.flat",
+        "source": "chess.openings.app-main-40:/drawable/piece_white_king.xml"
+    },
+    {
+        "merged": "chess.openings.app-debug-38:/drawable_piece_white_knight.xml.flat",
+        "source": "chess.openings.app-main-40:/drawable/piece_white_knight.xml"
+    },
+    {
+        "merged": "chess.openings.app-debug-38:/drawable_piece_black_king.xml.flat",
+        "source": "chess.openings.app-main-40:/drawable/piece_black_king.xml"
+    },
+    {
+        "merged": "chess.openings.app-debug-38:/drawable_piece_white_queen.xml.flat",
+        "source": "chess.openings.app-main-40:/drawable/piece_white_queen.xml"
+    },
+    {
+        "merged": "chess.openings.app-debug-38:/drawable_piece_black_knight.xml.flat",
+        "source": "chess.openings.app-main-40:/drawable/piece_black_knight.xml"
+    },
+    {
+        "merged": "chess.openings.app-debug-38:/drawable_piece_black_pawn.xml.flat",
+        "source": "chess.openings.app-main-40:/drawable/piece_black_pawn.xml"
+    },
+    {
+        "merged": "chess.openings.app-debug-38:/drawable_piece_black_bishop.xml.flat",
+        "source": "chess.openings.app-main-40:/drawable/piece_black_bishop.xml"
+    },
+    {
+        "merged": "chess.openings.app-debug-38:/drawable_piece_black_queen.xml.flat",
+        "source": "chess.openings.app-main-40:/drawable/piece_black_queen.xml"
+    },
+    {
+        "merged": "chess.openings.app-debug-38:/drawable_piece_white_pawn.xml.flat",
+        "source": "chess.openings.app-main-40:/drawable/piece_white_pawn.xml"
+    },
+    {
+        "merged": "chess.openings.app-debug-38:/drawable_ic_last_move.xml.flat",
+        "source": "chess.openings.app-main-40:/drawable/ic_last_move.xml"
+    },
+    {
+        "merged": "chess.openings.app-debug-38:/drawable_piece_black_rook.xml.flat",
+        "source": "chess.openings.app-main-40:/drawable/piece_black_rook.xml"
+    }
+]

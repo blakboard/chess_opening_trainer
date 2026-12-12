@@ -37,12 +37,26 @@ fun OpeningCard(
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             SideMarker(opening.side)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(opening.name, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    opening.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 Text(
                     sideAndLinesText(opening),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                opening.meta?.let { meta ->
+                    Text(
+                        meta,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 Text(
                     movePreview(opening.displayMoves, PREVIEW_PLY_COUNT) + " …",
                     style = MaterialTheme.typography.bodyMedium,

@@ -1,0 +1,17 @@
+R_DEF: Internal format may change without notice
+local
+drawable ic_first_move
+drawable ic_hint
+drawable ic_last_move
+drawable piece_black_bishop
+drawable piece_black_king
+drawable piece_black_knight
+drawable piece_black_pawn
+drawable piece_black_queen
+drawable piece_black_rook
+drawable piece_white_bishop
+drawable piece_white_king
+drawable piece_white_knight
+drawable piece_white_pawn
+drawable piece_white_queen
+drawable piece_white_rook

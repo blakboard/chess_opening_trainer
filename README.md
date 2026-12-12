@@ -6,9 +6,11 @@ move you make is graded against the line.
 
 ## Features
 
-- Opening list: nine openings (1.e4, 1.d4 and flank). Search by name or by a move in the line
-  ("Najdorf", "Nf3"), and filter by first move. Each card shows the side you train as, the first
-  moves and your best result. In landscape the cards sit in two columns.
+- Opening list: the nine curated openings (1.e4, 1.d4 and flank) plus 1,506 openings loaded from
+  `app/src/main/assets/openings.json`. Search by name, ECO code or by a move in the line
+  ("Najdorf", "A10", "Nf3"), filter by side ("Play as White" / "Play as Black") and by first move.
+  Each card shows the side you train as, its ECO/style, the first moves and your best result. In
+  landscape the cards sit in two columns.
 - Study: step through the line with the first / previous / next / last buttons or tap any move in
   the move list. The last move is highlighted, and the board flips when you train as Black.
   "Practice this opening" stays pinned at the bottom.
@@ -68,6 +70,26 @@ AppContainer  the single repository instance shared by every screen, set up by
 - Persistence (Part 2): every finished practice run is stored as a row in a Room table.
   `RoomOpeningRepository` folds those rows into each opening's progress and exposes it as the same
   `StateFlow` the earlier in-memory version had, so no screen or ViewModel had to change.
+
+## Openings data
+
+`app/src/main/assets/openings.json` is the opening library: 1,506 entries (741 white, 764 black,
+1 either), each with `name`, `eco`, `kind`, `moves`, `side`, `style`, `tags`, `popularity`,
+`difficulty`, `description`, `white_ideas`, `black_ideas`, `traps`, `famous_players`, `history`
+and `url`.
+
+- `OpeningJsonCatalog` reads the asset, strips the move numbers (`1.c4 Nf6` -> `c4 Nf6`), maps
+  `side` to white/black and builds `Opening` objects. Lines that chesslib cannot parse are skipped
+  instead of crashing the app.
+- `RoomOpeningRepository` starts with the nine curated openings and swaps in the full library once
+  the background parse finishes (`isLoadingOpenings` drives the small progress row in the list).
+- The list gets an extra `SideFilter` row: **All / Play as White / Play as Black**. Everything from
+  the JSON shows up under "Play as White" or "Play as Black" depending on the entry's `side`.
+- Study and Practice work for every JSON opening unchanged: the parsed line is a normal
+  `OpeningLine`, so stepping through it and drilling it use the same code and store progress in the
+  same Room table.
+- Only the nine curated openings take part in the "this move leads to another opening" check, so a
+  wrong move in a JSON drill is still graded as a mistake.
 
 ## How to run
 

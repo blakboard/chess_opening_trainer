@@ -1,8 +1,8 @@
-chess.openings.app-pngs-0 /Users/aa/Documents/GitHub/chess-opening-trainer/app/build/generated/res/pngs/debug
-chess.openings.app-updated_navigation_xml-1 /Users/aa/Documents/GitHub/chess-opening-trainer/app/build/generated/updated_navigation_xml/debug
-chess.openings.app-packageDebugResources-2 /Users/aa/Documents/GitHub/chess-opening-trainer/app/build/intermediates/incremental/debug/packageDebugResources/merged.dir
-chess.openings.app-packageDebugResources-3 /Users/aa/Documents/GitHub/chess-opening-trainer/app/build/intermediates/incremental/debug/packageDebugResources/stripped.dir
-chess.openings.app-debug-4 /Users/aa/Documents/GitHub/chess-opening-trainer/app/build/intermediates/merged_res/debug/mergeDebugResources
-chess.openings.app-debug-5 /Users/aa/Documents/GitHub/chess-opening-trainer/app/src/debug/res
-chess.openings.app-main-6 /Users/aa/Documents/GitHub/chess-opening-trainer/app/src/main/res
+chess.openings.app-pngs-0 /Users/aa/Documents/GitHub/chess_opening_trainer/app/build/generated/res/pngs/debug
+chess.openings.app-updated_navigation_xml-1 /Users/aa/Documents/GitHub/chess_opening_trainer/app/build/generated/updated_navigation_xml/debug
+chess.openings.app-packageDebugResources-2 /Users/aa/Documents/GitHub/chess_opening_trainer/app/build/intermediates/incremental/debug/packageDebugResources/merged.dir
+chess.openings.app-packageDebugResources-3 /Users/aa/Documents/GitHub/chess_opening_trainer/app/build/intermediates/incremental/debug/packageDebugResources/stripped.dir
+chess.openings.app-debug-4 /Users/aa/Documents/GitHub/chess_opening_trainer/app/build/intermediates/merged_res/debug/mergeDebugResources
+chess.openings.app-debug-5 /Users/aa/Documents/GitHub/chess_opening_trainer/app/src/debug/res
+chess.openings.app-main-6 /Users/aa/Documents/GitHub/chess_opening_trainer/app/src/main/res
 gradleHome-0 /Users/aa/.gradle

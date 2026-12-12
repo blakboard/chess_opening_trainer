@@ -5,6 +5,12 @@ import chess.openings.model.PieceColor
 
 private const val MAIN_LINE_NAME = "Main line"
 
+/** Where an opening comes from: the hand written catalog or the openings.json asset. */
+enum class OpeningOrigin { CATALOG, JSON }
+
+/** One extra block of text from openings.json (ideas, traps, history, ...). */
+data class OpeningNote(val title: String, val text: String)
+
 data class OpeningLine(val name: String, val san: String) {
     val displayMoves: List<String> = san.split(" ")
     val moves: List<String> = ChessPosition.movesFromSan(san)
@@ -23,6 +29,12 @@ data class Opening(
     val side: PieceColor,
     val line: String,
     val sidelines: List<OpeningLine> = emptyList(),
+    val eco: String? = null,
+    val style: String? = null,
+    val kind: String? = null,
+    val tags: List<String> = emptyList(),
+    val notes: List<OpeningNote> = emptyList(),
+    val origin: OpeningOrigin = OpeningOrigin.CATALOG,
 ) {
     val mainLine: OpeningLine = OpeningLine(MAIN_LINE_NAME, line)
     val lines: List<OpeningLine> = listOf(mainLine) + sidelines
@@ -30,6 +42,13 @@ data class Opening(
     val moves: List<String> get() = mainLine.moves
 
     val firstMove: String get() = moves.first()
+
+    /** "ECO A10 · family · Positional", or null for the hand written catalog. */
+    val meta: String? = listOfNotNull(
+        eco?.let { "ECO $it" },
+        kind?.takeIf { it.isNotBlank() },
+        style?.takeIf { it.isNotBlank() },
+    ).joinToString(" · ").ifBlank { null }
 
     fun isPlayerMove(index: Int): Boolean =
         (index % 2 == 0) == (side == PieceColor.WHITE)

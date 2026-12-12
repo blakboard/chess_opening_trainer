@@ -43,12 +43,15 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import chess.openings.AppContainer
 import chess.openings.R
+import chess.openings.data.Opening
 import chess.openings.data.OpeningLine
 import chess.openings.model.PieceColor
 import chess.openings.ui.components.AppTopBar
 import chess.openings.ui.components.BoardWithPanel
 import chess.openings.ui.components.ChessBoard
+import chess.openings.ui.components.InfoPill
 import chess.openings.ui.components.MoveList
+import chess.openings.ui.components.PillColors
 import chess.openings.ui.components.SideBadge
 import chess.openings.ui.components.lastMoveHighlights
 
@@ -95,20 +98,53 @@ fun StudyScreen(
                     onMoveClick = { index -> viewModel.goTo(index + 1) },
                 )
             }
-            OpeningSummary(description = state.opening.description, side = state.opening.side)
+            OpeningSummary(state.opening)
         }
     }
 }
 
 @Composable
-private fun OpeningSummary(description: String, side: PieceColor) {
+private fun OpeningSummary(opening: Opening) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SideBadge(side)
-            Text(description, style = MaterialTheme.typography.bodyMedium)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SideBadge(opening.side)
+                opening.eco?.let { eco ->
+                    InfoPill(
+                        text = "ECO $eco",
+                        colors = PillColors(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurface),
+                    )
+                }
+            }
+            val tags = (listOfNotNull(opening.kind, opening.style) + opening.tags).joinToString(" · ")
+            if (tags.isNotEmpty()) {
+                Text(
+                    tags,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (opening.description.isNotEmpty()) {
+                Text(opening.description, style = MaterialTheme.typography.bodyMedium)
+            }
+            opening.notes.forEach { note ->
+                Text(
+                    note.title,
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+                Text(
+                    note.text,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }

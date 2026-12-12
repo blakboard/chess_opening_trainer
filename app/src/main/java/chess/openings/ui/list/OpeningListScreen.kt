@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -44,6 +45,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import chess.openings.AppContainer
 import chess.openings.ui.components.AppTopBar
 import chess.openings.ui.components.OpeningCard
+import java.util.Locale
 
 private val CARD_MIN_WIDTH = 340.dp
 private val SEARCH_MIN_WIDTH = 320.dp
@@ -71,10 +73,14 @@ fun OpeningListScreen(
             item(span = { GridItemSpan(maxLineSpan) }) {
                 SearchAndFilters(
                     searchState = viewModel.searchState,
-                    selectedFilter = state.criteria.filter,
+                    state = state,
                     onClearSearch = viewModel::onClearSearch,
+                    onSideSelect = viewModel::onSideSelected,
                     onFilterSelect = viewModel::onFilterSelected,
                 )
+            }
+            if (state.isLoading) {
+                item(span = { GridItemSpan(maxLineSpan) }) { LoadingRow() }
             }
             items(state.items, key = { it.opening.id }) { item ->
                 OpeningCard(
@@ -94,22 +100,80 @@ fun OpeningListScreen(
 @Composable
 private fun SearchAndFilters(
     searchState: TextFieldState,
-    selectedFilter: OpeningFilter,
+    state: OpeningListUiState,
     onClearSearch: () -> Unit,
+    onSideSelect: (SideFilter) -> Unit,
     onFilterSelect: (OpeningFilter) -> Unit,
 ) {
-    FlowRow(
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        SearchField(
-            state = searchState,
-            onClear = onClearSearch,
-            modifier = Modifier.widthIn(min = SEARCH_MIN_WIDTH).weight(1f),
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SearchField(
+                state = searchState,
+                onClear = onClearSearch,
+                modifier = Modifier.widthIn(min = SEARCH_MIN_WIDTH).weight(1f),
+            )
+        }
+        ChipRow(
+            options = SideFilter.entries,
+            selected = state.criteria.side,
+            label = { it.label },
+            onSelect = onSideSelect,
         )
-        FilterRow(selected = selectedFilter, onSelect = onFilterSelect)
+        ChipRow(
+            options = OpeningFilter.entries,
+            selected = state.criteria.filter,
+            label = { it.label },
+            onSelect = onFilterSelect,
+        )
+        Text(
+            text = summaryText(state),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 4.dp),
+        )
+    }
+}
+
+private fun summaryText(state: OpeningListUiState): String {
+    val matches = "%,d".format(Locale.getDefault(), state.items.size)
+    val total = "%,d".format(Locale.getDefault(), state.totalCount)
+    val base = "$matches of $total openings · ${state.criteria.label}"
+    return if (state.isLoading) "$base · loading openings.json…" else base
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun <T> ChipRow(
+    options: List<T>,
+    selected: T,
+    label: (T) -> String,
+    onSelect: (T) -> Unit,
+) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        options.forEach { option ->
+            val isSelected = option == selected
+            FilterChip(
+                selected = isSelected,
+                onClick = { onSelect(option) },
+                label = { Text(label(option)) },
+                leadingIcon = if (isSelected) {
+                    { Icon(Icons.Filled.Done, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
+                } else {
+                    null
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ),
+            )
+        }
     }
 }
 
@@ -118,7 +182,7 @@ private fun SearchField(state: TextFieldState, onClear: () -> Unit, modifier: Mo
     OutlinedTextField(
         state = state,
         modifier = modifier,
-        placeholder = { Text("Search by name or move, e.g. Nf3") },
+        placeholder = { Text("Search by name, ECO or move, e.g. Najdorf") },
         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
         trailingIcon = {
             if (state.text.isNotEmpty()) {
@@ -136,26 +200,18 @@ private fun SearchField(state: TextFieldState, onClear: () -> Unit, modifier: Mo
 }
 
 @Composable
-private fun FilterRow(selected: OpeningFilter, onSelect: (OpeningFilter) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OpeningFilter.entries.forEach { filter ->
-            val isSelected = filter == selected
-            FilterChip(
-                selected = isSelected,
-                onClick = { onSelect(filter) },
-                label = { Text(filter.label) },
-                leadingIcon = if (isSelected) {
-                    { Icon(Icons.Filled.Done, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
-                } else {
-                    null
-                },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                ),
-            )
-        }
+private fun LoadingRow() {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+        Text(
+            "Reading openings.json…",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -174,7 +230,7 @@ private fun EmptyResult(criteria: OpeningCriteria) {
         )
         Text("No openings found", style = MaterialTheme.typography.titleMedium)
         Text(
-            "Nothing matches \"${criteria.searchText}\" in ${criteria.filter.label}. Try another name or move, or switch the filter.",
+            "Nothing matches \"${criteria.searchText}\" in ${criteria.label}. Try another name or move, or switch the filter.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
