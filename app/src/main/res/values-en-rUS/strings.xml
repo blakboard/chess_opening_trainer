@@ -42,7 +42,7 @@
     <string name="result_hints_used">Hints used: %1$d</string>
     <string name="card_not_practiced">Not practiced yet</string>
     <string name="card_best_no_mistakes">Best: no mistakes</string>
-    <string name="card_best_mistakes">Best: %1$d</string>
+    <string name="card_best_mistakes">Best: %1$s</string>
     <string name="card_mistake_singular">1 mistake</string>
     <string name="card_mistake_plural">%1$d mistakes</string>
     <string name="card_practiced">Practiced %1$d× · last: %2$s</string>
