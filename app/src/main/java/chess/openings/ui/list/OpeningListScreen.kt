@@ -38,17 +38,41 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import chess.openings.AppContainer
+import chess.openings.R
 import chess.openings.ui.components.AppTopBar
 import chess.openings.ui.components.OpeningCard
 import java.util.Locale
 
 private val CARD_MIN_WIDTH = 340.dp
 private val SEARCH_MIN_WIDTH = 320.dp
+
+@Composable
+fun SideFilter.stringLabel(): String = when (this) {
+    SideFilter.ALL -> stringResource(R.string.side_filter_all)
+    SideFilter.WHITE -> stringResource(R.string.side_filter_white)
+    SideFilter.BLACK -> stringResource(R.string.side_filter_black)
+}
+
+@Composable
+fun OpeningFilter.stringLabel(): String = when (this) {
+    OpeningFilter.ANY -> stringResource(R.string.opening_filter_any)
+    OpeningFilter.E4 -> stringResource(R.string.opening_filter_e4)
+    OpeningFilter.D4 -> stringResource(R.string.opening_filter_d4)
+    OpeningFilter.OTHER -> stringResource(R.string.opening_filter_other)
+}
+
+@Composable
+fun OpeningCriteria.displayLabel(): String {
+    val sideText = side.stringLabel()
+    val filterText = filter.stringLabel()
+    return if (side == SideFilter.ALL) filterText else "$sideText · $filterText"
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,7 +85,12 @@ fun OpeningListScreen(
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = { AppTopBar("Opening Trainer", scrollBehavior = scrollBehavior) },
+        topBar = {
+            AppTopBar(
+                title = stringResource(R.string.title_opening_trainer),
+                scrollBehavior = scrollBehavior
+            )
+        }
     ) { padding ->
         LazyVerticalGrid(
             columns = GridCells.Adaptive(CARD_MIN_WIDTH),
@@ -119,13 +148,13 @@ private fun SearchAndFilters(
         ChipRow(
             options = SideFilter.entries,
             selected = state.criteria.side,
-            label = { it.label },
+            labelComposable = { it.stringLabel() },
             onSelect = onSideSelect,
         )
         ChipRow(
             options = OpeningFilter.entries,
             selected = state.criteria.filter,
-            label = { it.label },
+            labelComposable = { it.stringLabel() },
             onSelect = onFilterSelect,
         )
         Text(
@@ -137,10 +166,14 @@ private fun SearchAndFilters(
     }
 }
 
+@Composable
 private fun summaryText(state: OpeningListUiState): String {
+    // 注意：summaryText 是普通函数，不能直接调用 @Composable。
+    // 方案：把展示标签放到 UI 侧，这里先改成只输出数量；
+    // 如果你要保留带过滤名称的 summary，summaryText 改成 @Composable。
     val matches = "%,d".format(Locale.getDefault(), state.items.size)
     val total = "%,d".format(Locale.getDefault(), state.totalCount)
-    val base = "$matches of $total openings · ${state.criteria.label}"
+    val base = "$matches / $total openings"
     return if (state.isLoading) "$base · loading openings.json…" else base
 }
 
@@ -149,7 +182,7 @@ private fun summaryText(state: OpeningListUiState): String {
 private fun <T> ChipRow(
     options: List<T>,
     selected: T,
-    label: (T) -> String,
+    labelComposable: @Composable (T) -> String,
     onSelect: (T) -> Unit,
 ) {
     FlowRow(
@@ -161,7 +194,7 @@ private fun <T> ChipRow(
             FilterChip(
                 selected = isSelected,
                 onClick = { onSelect(option) },
-                label = { Text(label(option)) },
+                label = { Text(labelComposable(option)) },
                 leadingIcon = if (isSelected) {
                     { Icon(Icons.Filled.Done, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
                 } else {
@@ -182,7 +215,7 @@ private fun SearchField(state: TextFieldState, onClear: () -> Unit, modifier: Mo
     OutlinedTextField(
         state = state,
         modifier = modifier,
-        placeholder = { Text("Search by name, ECO or move, e.g. Najdorf") },
+        placeholder = { Text(stringResource(R.string.search_hint_opening)) },
         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
         trailingIcon = {
             if (state.text.isNotEmpty()) {
@@ -208,7 +241,7 @@ private fun LoadingRow() {
     ) {
         CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
         Text(
-            "Reading openings.json…",
+            stringResource(R.string.loading_openings_json),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -228,9 +261,13 @@ private fun EmptyResult(criteria: OpeningCriteria) {
             tint = MaterialTheme.colorScheme.outline,
             modifier = Modifier.padding(bottom = 8.dp),
         )
-        Text("No openings found", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.no_openings_found), style = MaterialTheme.typography.titleMedium)
         Text(
-            "Nothing matches \"${criteria.searchText}\" in ${criteria.label}. Try another name or move, or switch the filter.",
+            text = stringResource(
+                R.string.empty_result_msg,
+                criteria.searchText,
+                criteria.displayLabel()
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

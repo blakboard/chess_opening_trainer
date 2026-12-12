@@ -20,31 +20,31 @@ private const val E4_FIRST_MOVE = "e2e4"
 private const val D4_FIRST_MOVE = "d2d4"
 
 /** Which side of the board you train: the "Play as White / Play as Black" chips. */
-enum class SideFilter(val label: String) {
-    ALL("All"),
-    WHITE("Play as White"),
-    BLACK("Play as Black");
+enum class SideFilter {
+    ALL,
+    WHITE,
+    BLACK
+}
 
-    fun matches(opening: Opening): Boolean = when (this) {
-        ALL -> true
-        WHITE -> opening.side == PieceColor.WHITE
-        BLACK -> opening.side == PieceColor.BLACK
-    }
+fun SideFilter.matches(opening: Opening): Boolean = when (this) {
+    SideFilter.ALL -> true
+    SideFilter.WHITE -> opening.side == PieceColor.WHITE
+    SideFilter.BLACK -> opening.side == PieceColor.BLACK
 }
 
 /** First move of the line: the second row of chips. */
-enum class OpeningFilter(val label: String) {
-    ANY("Any move"),
-    E4("1.e4"),
-    D4("1.d4"),
-    OTHER("Other");
+enum class OpeningFilter {
+    ANY,
+    E4,
+    D4,
+    OTHER
+}
 
-    fun matches(opening: Opening): Boolean = when (this) {
-        ANY -> true
-        E4 -> opening.firstMove == E4_FIRST_MOVE
-        D4 -> opening.firstMove == D4_FIRST_MOVE
-        OTHER -> opening.firstMove != E4_FIRST_MOVE && opening.firstMove != D4_FIRST_MOVE
-    }
+fun OpeningFilter.matches(opening: Opening): Boolean = when (this) {
+    OpeningFilter.ANY -> true
+    OpeningFilter.E4 -> opening.firstMove == E4_FIRST_MOVE
+    OpeningFilter.D4 -> opening.firstMove == D4_FIRST_MOVE
+    OpeningFilter.OTHER -> opening.firstMove != E4_FIRST_MOVE && opening.firstMove != D4_FIRST_MOVE
 }
 
 data class OpeningCriteria(
@@ -57,12 +57,9 @@ data class OpeningCriteria(
 
     private fun matchesSearch(opening: Opening): Boolean =
         searchText.isBlank() ||
-            opening.name.contains(searchText, ignoreCase = true) ||
-            opening.eco?.contains(searchText, ignoreCase = true) == true ||
-            opening.lines.any { it.san.contains(searchText, ignoreCase = true) }
-
-    val label: String
-        get() = if (side == SideFilter.ALL) filter.label else "${side.label} · ${filter.label}"
+                opening.name.contains(searchText, ignoreCase = true) ||
+                opening.eco?.contains(searchText, ignoreCase = true) == true ||
+                opening.lines.any { it.san.contains(searchText, ignoreCase = true) }
 }
 
 data class OpeningListItem(val opening: Opening, val progress: OpeningProgress?)

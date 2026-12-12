@@ -4,6 +4,17 @@
     <string name="no_puzzles">没有可用的谜题</string>
 
     <!-- The two tabs on every screen. -->
+    <string name="opening_filter_any">所有着法</string>
+    <string name="opening_filter_e4">1.e4</string>
+    <string name="opening_filter_d4">1.d4</string>
+    <string name="opening_filter_other">其他</string>
+    <string name="side_filter_all">所有</string>
+    <string name="side_filter_white">执白</string>
+    <string name="side_filter_black">执黑</string>
+    <string name="search_hint_opening">按名称、ECO 或着法搜索，如 Najdorf</string>
+    <string name="loading_openings_json">Reading openings.json…</string>
+    <string name="no_openings_found">没有找到开局</string>
+    <string name="empty_result_msg">在 %2\\(s 中找不到「%1\\)s」，试试别的名称、着法，或切换筛选器。</string>
     <string name="tab_puzzles">谜题</string>
     <string name="tab_openings">开局</string>
 
@@ -189,4 +200,5 @@
     <string name="puzzle_exit_message">确定要退出吗？当前习题进度不会保存。</string>
     <string name="puzzle_exit_confirm">确定退出</string>
     <string name="puzzle_exit_cancel">取消</string>
+    <string name="title_opening_trainer">开局训练</string>
 </resources>

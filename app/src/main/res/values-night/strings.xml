@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="puzzle_exit">Exit</string>
+    <string name="title_opening_trainer">开局训练</string>
 </resources>

@@ -1,7 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <plurals name="opening_code_runs">
+        <item quantity="one">Åbningskode %1$s, %2$d gennemspilning uden fejl</item>
+        <item quantity="other">Åbningskode %1$s, %2$d gennemspilninger uden fejl</item>
+    </plurals>
+    <plurals name="opening_runs">
+        <item quantity="one">%1$d gennemspilning uden fejl</item>
+        <item quantity="other">%1$d gennemspilninger uden fejl</item>
+    </plurals>
+    <plurals name="sentence_theme_chosen">
+        <item quantity="one">Motiv: %1$s. %2$d opgave.</item>
+        <item quantity="other">Motiv: %1$s. %2$d opgaver.</item>
+    </plurals>
+    <string name="about">Om</string>
+    <string name="about_back">Tilbage</string>
+    <string name="about_check_updates">Se den nyeste version</string>
+    <string name="about_check_updates_note">Åbner appens side, hvor den nyeste version ligger. Appen søger aldrig selv efter opdateringer.</string>
+    <string name="about_credits">Tak og licenser</string>
+    <string name="about_credits_body">Skabt af Babak Bandpey.\nOpgaver: Lichess Open Database (CC0 1.0).\nSkakregler: chesslib (Apache-2.0).</string>
+    <string name="about_license">Udgivet under Apache License 2.0. © 2026 Cocode.</string>
+    <string name="about_linkedin">Babak Bandpey på LinkedIn</string>
+    <string name="about_made_by">Lavet af Cocode (cocode.dk)</string>
+    <string name="about_privacy_link">Læs privatlivspolitikken</string>
+    <string name="about_privacy_no_data">Chess Puzzles indsamler, sender og deler ingen personoplysninger.</string>
+    <string name="about_privacy_no_permissions">Den beder dig aldrig om en tilladelse, og den kan ikke bruge internettet.</string>
+    <string name="about_privacy_no_tracking">Ingen konto, ingen reklamer, ingen analyseværktøjer og ingen fejlrapportering.</string>
+    <string name="about_privacy_on_device">Din fremgang gemmes på din telefon. Appen sender den aldrig nogen steder hen.</string>
+    <string name="about_report">Meld en fejl på GitHub</string>
+    <string name="about_section_links">Links</string>
+    <string name="about_section_made_by">Lavet af Cocode</string>
+    <string name="about_section_privacy">Privatliv</string>
+    <string name="about_section_what">Hvad appen gør</string>
+    <string name="about_source">Se kildekoden på GitHub</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_website">Åbn hjemmesiden</string>
+    <string name="about_what">Chess Puzzles hjælper dig med at øve skaktaktik. Hver opgave kommer fra Lichess-opgavedatabasen, fortæller dig, hvad du skal finde (for eksempel mat i 2 træk), og har en rating, der viser, hvor svær den er. Du kan også lære almindelige åbninger træk for træk og derefter spille dem fra hukommelsen. Alt er gemt på din telefon, så appen virker uden internet.</string>
     <string msgid="8719607706653693137" name="androidx_compose_foundation_autofill">"Autofyld"</string>
     <string msgid="1150566100598813236" name="androidx_compose_ui_autofill">"Autofyld"</string>
+    <string name="app_name">Chess Puzzles</string>
+    <string name="band_easy">Let</string>
+    <string name="band_hard">Svær</string>
+    <string name="band_medium">Middel</string>
     <string msgid="881409763997275156" name="call_notification_answer_action">"Besvar"</string>
     <string msgid="8793775615905189152" name="call_notification_answer_video_action">"Video"</string>
     <string msgid="3229508546291798546" name="call_notification_decline_action">"Afvis"</string>
@@ -14,8 +53,24 @@
     <string msgid="8038256446254964252" name="default_error_message">"Ugyldigt input"</string>
     <string msgid="6312721426453364202" name="default_popup_window_title">"Pop op-vindue"</string>
     <string msgid="1890207353314751437" name="dropdown_menu">"Rullemenu"</string>
+    <string name="empty_result_msg">Nothing matches %1$s in %2$s. Try another name or move, or switch the filter.</string>
+    <string name="feedback_correct">Rigtigt, fortsæt</string>
+    <string name="feedback_solved">Løst ✓</string>
+    <string name="feedback_wrong">Ikke det bedste træk, prøv igen</string>
+    <string name="goal_best_move">find det bedste træk</string>
+    <string name="goal_defense">find det bedste forsvar</string>
+    <string name="goal_mate">mat i %1$d træk</string>
+    <string name="goal_save">red partiet</string>
+    <string name="goal_upper_hand">få overtaget</string>
+    <string name="goal_winning">få en vindende fordel</string>
+    <string name="group_black_d4">Som sort mod 1.d4</string>
+    <string name="group_black_e4">Som sort mod 1.e4</string>
+    <string name="group_white">Som hvid</string>
     <string msgid="6827826412747255547" name="in_progress">"I gang"</string>
     <string msgid="7933458017204019916" name="indeterminate">"Delvist markeret"</string>
+    <string name="learn_next">Næste træk</string>
+    <string name="learn_previous">Forrige træk</string>
+    <string name="loading_openings_json">Reading openings.json…</string>
     <string msgid="2988463736136100848" name="m3c_bottom_sheet_collapse_description">"Skjul felt i bunden"</string>
     <string msgid="1555567894577437024" name="m3c_bottom_sheet_dismiss_description">"Luk felt i bunden"</string>
     <string msgid="8403354765404029791" name="m3c_bottom_sheet_drag_handle_description">"Håndtag"</string>
@@ -82,19 +137,141 @@
     <string msgid="5460405025248574620" name="m3c_tooltip_pane_description">"Værktøjstip"</string>
     <string msgid="6564222473543418073" name="m3c_wide_navigation_rail_close_rail">"Luk bjælke"</string>
     <string msgid="8350283435461615411" name="m3c_wide_navigation_rail_pane_title">"Navigationsbjælke"</string>
+    <string name="mode_learn">Lær</string>
+    <string name="mode_practise">Øv</string>
     <string msgid="542007171693138492" name="navigation_menu">"Navigationsmenu"</string>
+    <string name="no_openings_found">No openings found</string>
+    <string name="no_puzzles">Der er ingen opgaver</string>
     <string msgid="6610465462668679431" name="not_selected">"Ikke valgt"</string>
+    <string name="opening_back">Tilbage</string>
+    <string name="opening_code">Åbningskode %1$s</string>
+    <string name="opening_filter_any">Any move</string>
+    <string name="opening_filter_d4">1.d4</string>
+    <string name="opening_filter_e4">1.e4</string>
+    <string name="opening_filter_other">Other</string>
+    <string name="opening_row_description">%1$s, %2$s</string>
+    <string name="piece_bishop">Løber</string>
+    <string name="piece_knight">Springer</string>
+    <string name="piece_queen">Dronning</string>
+    <string name="piece_rook">Tårn</string>
+    <string name="position_share">Del stilling</string>
+    <string name="practise_again">Start forfra</string>
+    <string name="practise_book_move">Rigtigt åbningstræk ✓</string>
+    <string name="practise_complete">Linjen er færdig. Prøv igen uden fejl.</string>
+    <string name="practise_complete_clean">Linjen er færdig ✓</string>
+    <string name="practise_not_book">Det er ikke det træk, åbningen lærer dig. Spil %1$s.</string>
+    <string name="practise_not_book_fallback">Det er ikke det træk, åbningen lærer dig. Spil det markerede træk.</string>
+    <string name="practise_prompt">Spil trækkene for %1$s fra hukommelsen.</string>
+    <string name="promote_to">Forvandl din bonde til</string>
+    <string name="prompt_solved">Løst!</string>
+    <string name="prompt_to_move">%1$s i trækket: %2$s</string>
+    <string name="puzzle_auto_next">Auto Next</string>
+    <string name="puzzle_exit">Exit</string>
+    <string name="puzzle_exit_cancel">Cancel</string>
+    <string name="puzzle_exit_confirm">Confirm Exit</string>
+    <string name="puzzle_exit_message">Are you sure you want to exit? Your current progress in the exercise will not be saved.</string>
+    <string name="puzzle_exit_title">Exit Puzzle</string>
+    <string name="puzzle_hint">Hint</string>
+    <string name="puzzle_next">Næste opgave</string>
+    <string name="puzzle_previous">Forrige opgave</string>
+    <string name="puzzle_rating">Rating %1$d</string>
+    <string name="puzzle_reset">Start forfra</string>
+    <string name="puzzle_theme_all">Alle</string>
+    <string name="puzzle_theme_attraction">Tiltrækning</string>
+    <string name="puzzle_theme_button">Motiv: %1$s</string>
+    <string name="puzzle_theme_button_description">Motiv, %1$s</string>
+    <string name="puzzle_theme_deflection">Afledning</string>
+    <string name="puzzle_theme_discovered_attack">Afdækket angreb</string>
+    <string name="puzzle_theme_endgame">Slutspil</string>
+    <string name="puzzle_theme_fork">Gaffel</string>
+    <string name="puzzle_theme_hanging_piece">Ubeskyttet brik</string>
+    <string name="puzzle_theme_mate_in_2">Mat i 2</string>
+    <string name="puzzle_theme_mate_in_3">Mat i 3</string>
+    <string name="puzzle_theme_middlegame">Midtspil</string>
+    <string name="puzzle_theme_opening">Åbning</string>
+    <string name="puzzle_theme_pin">Binding</string>
+    <string name="puzzle_theme_promotion">Forvandling</string>
+    <string name="puzzle_theme_sacrifice">Ofring</string>
+    <string name="puzzle_theme_skewer">Spidning</string>
+    <string name="puzzle_title">Opgave %1$d af %2$d</string>
     <string msgid="5941395253238309765" name="range_end">"Slutinterval"</string>
     <string msgid="7097486360902471446" name="range_start">"Startinterval"</string>
+    <string name="search_hint_opening">Search by name, ECO or move, e.g. Najdorf</string>
     <string msgid="6043586758067023" name="selected">"Valgt"</string>
+    <string name="sentence_book_move">Rigtigt åbningstræk. Du spillede %1$s.</string>
+    <string name="sentence_correct">Rigtigt. Du spillede %1$s. %2$s spillede %3$s.</string>
+    <string name="sentence_hint">Hint: %1$s %2$s til %3$s.</string>
+    <string name="sentence_learn_chosen">Lær. %1$s</string>
+    <string name="sentence_learn_move">Træk %1$d, %2$s: %3$s.</string>
+    <string name="sentence_line_chosen">Linje: %1$s. %2$s</string>
+    <string name="sentence_line_complete">Linjen er færdig.</string>
+    <string name="sentence_line_complete_unclean">Linjen er færdig. Prøv igen uden fejl.</string>
+    <string name="sentence_no_moves">Ingen træk fra %1$s.</string>
+    <string name="sentence_not_book">Du spillede %1$s. Det er ikke det træk, åbningen lærer dig. Spil %2$s.</string>
+    <string name="sentence_opened">%1$s. Lær. %2$s</string>
+    <string name="sentence_played_by">%1$s spillede %2$s.</string>
+    <string name="sentence_practise">Øv. %1$s</string>
+    <string name="sentence_puzzle_shown">Opgave %1$d af %2$d, rating %3$d. %4$s spillede %5$s. %6$s.</string>
+    <string name="sentence_reset">Opgaven er startet forfra. %1$s.</string>
+    <string name="sentence_selected">%1$s %2$s er valgt. Træk: %3$s.</string>
+    <string name="sentence_selection_cleared">Valget er fjernet.</string>
+    <string name="sentence_solved">Løst. Du spillede %1$s.</string>
+    <string name="sentence_start_position">Udgangsstilling.</string>
+    <string name="sentence_wrong">Du spillede %1$s. Ikke det bedste træk, prøv igen.</string>
+    <string name="side_black">Sort</string>
+    <string name="side_filter_all">All</string>
+    <string name="side_filter_black">Play as Black</string>
+    <string name="side_filter_white">Play as White</string>
+    <string name="side_white">Hvid</string>
     <string msgid="2792228137354697160" name="snackbar_pane_title">"Underretning"</string>
+    <string name="spoken_bishop">løber</string>
+    <string name="spoken_black_piece">%1$s i sort</string>
+    <string name="spoken_castling_kingside">kort rokade</string>
+    <string name="spoken_castling_queenside">lang rokade</string>
+    <string name="spoken_check">%1$s, skak</string>
+    <string name="spoken_checkmate">%1$s, mat</string>
+    <string name="spoken_empty">tomt felt</string>
+    <string name="spoken_hint">hint</string>
+    <string name="spoken_king">konge</string>
+    <string name="spoken_knight">springer</string>
+    <string name="spoken_last_move">sidste træk</string>
+    <string name="spoken_legal_move">muligt træk</string>
+    <string name="spoken_line_name">Træk %1$d, %2$s: %3$s</string>
+    <string name="spoken_move_list_entry">%1$d. %2$s.</string>
+    <string name="spoken_pawn">bonde</string>
+    <string name="spoken_pawn_move">bonde %1$s</string>
+    <string name="spoken_pawn_takes">%1$s-bonde slår %2$s</string>
+    <string name="spoken_piece_move">%1$s %2$s</string>
+    <string name="spoken_piece_move_from">%1$s %2$s %3$s</string>
+    <string name="spoken_piece_takes">%1$s slår %2$s</string>
+    <string name="spoken_piece_takes_from">%1$s %2$s slår %3$s</string>
+    <string name="spoken_promotes">%1$s, forvandles til %2$s</string>
+    <string name="spoken_queen">dronning</string>
+    <string name="spoken_rook">tårn</string>
+    <string name="spoken_selected">valgt</string>
+    <string name="spoken_white_piece">%1$s i hvid</string>
+    <string name="stat_best">Bedste serie</string>
+    <string name="stat_day">Dage i træk</string>
+    <string name="stat_description">%1$s, %2$d</string>
+    <string name="stat_hint_free">Løst uden hint</string>
+    <string name="stat_solved">Løst</string>
+    <string name="stat_streak">Nuværende serie</string>
     <string msgid="4139871816613051306" name="state_empty">"Tom"</string>
     <string msgid="5834637030682409883" name="state_off">"Fra"</string>
     <string msgid="1490883874751719580" name="state_on">"Til"</string>
     <string msgid="6277540029070332960" name="status_bar_notification_info_overflow">"999+"</string>
     <string msgid="2561197295334830845" name="switch_role">"Kontakt"</string>
     <string msgid="1672349317127674378" name="tab">"Fane"</string>
+    <string name="tab_openings">Åbninger</string>
+    <string name="tab_puzzles">Opgaver</string>
     <string msgid="5946805113151406391" name="template_percent">"<xliff:g id="PERCENTAGE">%1$d</xliff:g> procent."</string>
+    <string name="theme_auto">Tema: Følg telefonen</string>
+    <string name="theme_dark">Tema: Mørkt</string>
+    <string name="theme_light">Tema: Lyst</string>
+    <string name="theme_to_auto">Følg telefonens tema</string>
+    <string name="theme_to_dark">Brug mørkt tema</string>
+    <string name="theme_to_light">Brug lyst tema</string>
+    <string name="title_opening_trainer">Opening Trainer</string>
     <string msgid="3765533235322692011" name="tooltip_description">"værktøjstip"</string>
     <string msgid="3124740595719787496" name="tooltip_label">"se værktøjstip"</string>
 </resources>

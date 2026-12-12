@@ -4,6 +4,17 @@
     <string name="no_puzzles">Der er ingen opgaver</string>
 
     <!-- The two tabs on every screen. -->
+    <string name="opening_filter_any">Any move</string>
+    <string name="opening_filter_e4">1.e4</string>
+    <string name="opening_filter_d4">1.d4</string>
+    <string name="opening_filter_other">Other</string>
+    <string name="side_filter_all">All</string>
+    <string name="side_filter_white">Play as White</string>
+    <string name="side_filter_black">Play as Black</string>
+    <string name="search_hint_opening">Search by name, ECO or move, e.g. Najdorf</string>
+    <string name="loading_openings_json">Reading openings.json…</string>
+    <string name="no_openings_found">No openings found</string>
+    <string name="empty_result_msg">Nothing matches %1$s in %2$s. Try another name or move, or switch the filter.</string>
     <string name="tab_puzzles">Opgaver</string>
     <string name="tab_openings">Åbninger</string>
 
@@ -191,4 +202,5 @@
     </plurals>
     <string name="puzzle_auto_next">Auto Next</string>
     <string name="puzzle_exit">Exit</string>
+    <string name="title_opening_trainer">Opening Trainer</string>
 </resources>

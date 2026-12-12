@@ -2,6 +2,20 @@
 <resources>
     <string name="app_name">Chess Puzzles</string>
     <string name="no_puzzles">No puzzles available</string>
+    <string name="opening_filter_any">Any move</string>
+    <string name="opening_filter_e4">1.e4</string>
+    <string name="opening_filter_d4">1.d4</string>
+    <string name="opening_filter_other">Other</string>
+    <string name="side_filter_all">All</string>
+    <string name="side_filter_white">Play as White</string>
+    <string name="side_filter_black">Play as Black</string>
+
+
+
+    <string name="search_hint_opening">Search by name, ECO or move, e.g. Najdorf</string>
+    <string name="loading_openings_json">Reading openings.json…</string>
+    <string name="no_openings_found">No openings found</string>
+    <string name="empty_result_msg">Nothing matches "%1$s" in %2$s. Try another name or move, or switch the filter.</string>
 
     <!-- The two tabs on every screen. -->
     <string name="tab_puzzles">Puzzles</string>
@@ -195,4 +209,5 @@
     <string name="puzzle_exit_cancel">Cancel</string>
     <string name="puzzle_exit_confirm">Confirm Exit</string>
     <string name="puzzle_exit_message">Are you sure you want to exit? Your current progress in the exercise will not be saved.</string>
+    <string name="title_opening_trainer">开局训练</string>
 </resources>
