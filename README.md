@@ -6,11 +6,16 @@ move you make is graded against the line.
 
 ## Features
 
-- Opening list: the nine curated openings (1.e4, 1.d4 and flank) plus 1,506 openings loaded from
-  `app/src/main/assets/openings.json`. Search by name, ECO code or by a move in the line
-  ("Najdorf", "A10", "Nf3"), filter by side ("Play as White" / "Play as Black") and by first move.
-  Each card shows the side you train as, its ECO/style, the first moves and your best result. In
-  landscape the cards sit in two columns.
+- Opening list: two panes. On the left a collapsible tree — the five first-move groups (1.e4,
+  1.d4, 1.c4, 1.Nf3, other) stay closed until you tap them, each opens into its families (Sicilian
+  Defence, Ruy Lopez, Queen's Gambit Declined, ...) and each family into its variations; a family
+  with a single entry is listed under its first move instead of as a one-item folder. Tapping a
+  group selects it and opens it, tapping its chevron only opens or closes it, and "All openings"
+  at the top returns to the whole library. On the right the opening cards show the openings of the
+  selected branch: the side you train as, its ECO/style, the first moves and your best result.
+  The search box (name, ECO code or move — "Najdorf", "A10", "Nf3") and the two chip rows filter
+  those cards, and the count line says how many of the branch are left. Windows 600dp and wider
+  put the tree beside the cards; a phone in portrait stacks the selector above them.
 - Study: step through the line with the first / previous / next / last buttons or tap any move in
   the move list. The last move is highlighted, and the board flips when you train as Black.
   "Practice this opening" stays pinned at the bottom.
@@ -117,6 +122,14 @@ and, for sidelines, `name_cn`/`description_cn`.
   the background parse finishes (`isLoadingOpenings` drives the small progress row in the list).
 - The list gets an extra `SideFilter` row: **All / Play as White / Play as Black**. Everything from
   the JSON shows up under "Play as White" or "Play as Black" depending on the entry's `side`.
+- The list renders that library as a tree: first move (`OpeningRoot`) -> family -> variation.
+  `OpeningFamilyNames` folds the spelling variants of a family onto one name ("Sicilian" /
+  "Sicilian Defence", "QGD" / "Queen's Gambit Declined", "French" / "French Defence", ...), keeps
+  the Chinese names for the families that have a settled one (西西里防御, 西班牙开局, 拒后翼弃兵,
+  ...) and falls back to English for the rest. `OpeningTree` builds the groups and `flattenRows`
+  walks them in display order; a family with one entry is shown as a leaf under its first move,
+  and a family's own line comes before its variations. Expansion state lives in the ViewModel as a
+  set of group ids, so it survives rotation.
 - Study and Practice work for every JSON opening unchanged: the parsed line is a normal
   `OpeningLine`, so stepping through it and drilling it use the same code and store progress in the
   same Room table.

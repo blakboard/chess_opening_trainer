@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 
 private const val STOP_TIMEOUT_MILLIS = 5_000L
 private const val E4_FIRST_MOVE = "e2e4"
@@ -62,40 +63,72 @@ data class OpeningCriteria(
                 opening.lines.any { it.san.contains(searchText, ignoreCase = true) }
 }
 
-data class OpeningListItem(val opening: Opening, val progress: OpeningProgress?)
-
+/**
+ * The screen is split in two: the selector on the left walks [groups], the card
+ * grid on the right shows [cards] — the openings of the selected group, or the
+ * search hits, always narrowed by the side and first-move chips.
+ */
 data class OpeningListUiState(
     val criteria: OpeningCriteria,
-    val items: List<OpeningListItem>,
-    val totalCount: Int = 0,
+    val groups: List<OpeningGroup> = emptyList(),
+    val selectedGroupId: String? = null,
+    val selectedGroup: OpeningGroup? = null,
+    val cards: List<Opening> = emptyList(),
+    val expandedIds: Set<String> = emptySet(),
+    val progress: Map<String, OpeningProgress> = emptyMap(),
+    val isSearching: Boolean = false,
+    val matchCount: Int = 0,
+    val scopeCount: Int = 0,
+    val allCount: Int = 0,
     val isLoading: Boolean = false,
+)
+
+private data class LibraryState(
+    val criteria: OpeningCriteria,
+    val progress: Map<String, OpeningProgress>,
+    val openings: List<Opening>,
+    val isLoading: Boolean,
 )
 
 class OpeningListViewModel(private val repository: OpeningRepository) : ViewModel() {
     val searchState = TextFieldState()
     private val sideFilter = MutableStateFlow(SideFilter.ALL)
     private val moveFilter = MutableStateFlow(OpeningFilter.ANY)
+    private val expandedGroups = MutableStateFlow<Set<String>>(emptySet())
+    private val selectedGroup = MutableStateFlow<String?>(null)
     private val searchText = snapshotFlow { searchState.text.toString().trim() }
 
     private val criteria = combine(sideFilter, moveFilter, searchText) { side, move, text ->
         OpeningCriteria(filter = move, side = side, searchText = text)
     }
 
-    val uiState: StateFlow<OpeningListUiState> = combine(
+    private val library = combine(
         criteria,
         repository.progress,
         repository.openings,
         repository.isLoadingOpenings,
     ) { selected, progress, openings, isLoading ->
-        buildState(selected, progress, openings, isLoading)
+        LibraryState(selected, progress, openings, isLoading)
+    }
+
+    val uiState: StateFlow<OpeningListUiState> = combine(
+        library,
+        expandedGroups,
+        selectedGroup,
+    ) { state, expanded, groupId ->
+        buildState(state, expanded, groupId)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
         initialValue = buildState(
-            criteria = OpeningCriteria(),
-            progress = repository.progress.value,
-            openings = repository.openings.value,
-            isLoading = repository.isLoadingOpenings.value,
+            state = LibraryState(
+                criteria = OpeningCriteria(),
+                progress = repository.progress.value,
+                openings = repository.openings.value,
+                isLoading = repository.isLoadingOpenings.value,
+            ),
+            expanded = emptySet(),
+            selectedGroupId = null,
         ),
     )
 
@@ -111,15 +144,56 @@ class OpeningListViewModel(private val repository: OpeningRepository) : ViewMode
         searchState.clearText()
     }
 
+    fun onGroupToggle(groupId: String) {
+        expandedGroups.update { current ->
+            if (groupId in current) current - groupId else current + groupId
+        }
+    }
+
+    /** Selecting a group also opens it, so the leaves of the branch become visible. */
+    fun onGroupSelect(groupId: String?) {
+        selectedGroup.value = groupId
+        if (groupId != null) {
+            expandedGroups.update { it + groupId }
+        }
+    }
+
+    /** Opens or closes the five first-move groups, never the families inside them. */
+    fun onToggleAllRoots() {
+        expandedGroups.update { current ->
+            if (current.isEmpty()) OpeningTree.rootIds else emptySet()
+        }
+    }
+
     private fun buildState(
-        criteria: OpeningCriteria,
-        progress: Map<String, OpeningProgress>,
-        openings: List<Opening>,
-        isLoading: Boolean,
-    ) = OpeningListUiState(
-        criteria = criteria,
-        items = openings.filter(criteria::matches).map { OpeningListItem(it, progress[it.id]) },
-        totalCount = openings.size,
-        isLoading = isLoading,
-    )
+        state: LibraryState,
+        expanded: Set<String>,
+        selectedGroupId: String?,
+    ): OpeningListUiState {
+        val criteria = state.criteria
+        val scope = state.openings.filter { criteria.side.matches(it) && criteria.filter.matches(it) }
+        val groups = OpeningTree.build(scope)
+        val selected = selectedGroupId?.let { groups.findGroup(it) }
+        val searching = criteria.searchText.isNotBlank()
+
+        val pool = if (searching) scope else selected?.openingsDeep() ?: scope
+        val cards = pool
+            .filter(criteria::matches)
+            .sortedWith(compareByDescending<Opening> { it.popularity ?: 0 }.thenBy { it.name.lowercase() })
+
+        return OpeningListUiState(
+            criteria = criteria,
+            groups = groups,
+            selectedGroupId = selectedGroupId,
+            selectedGroup = selected,
+            cards = cards,
+            expandedIds = expanded,
+            progress = state.progress,
+            isSearching = searching,
+            matchCount = cards.size,
+            scopeCount = if (searching) cards.size else selected?.count ?: scope.size,
+            allCount = scope.size,
+            isLoading = state.isLoading,
+        )
+    }
 }

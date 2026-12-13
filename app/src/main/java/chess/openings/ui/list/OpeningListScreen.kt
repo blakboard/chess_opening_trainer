@@ -1,18 +1,23 @@
 package chess.openings.ui.list
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
@@ -26,6 +31,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -33,9 +39,12 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -48,11 +57,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import chess.openings.AppContainer
 import chess.openings.R
+import chess.openings.data.AppLanguage
 import chess.openings.ui.components.AppTopBar
 import chess.openings.ui.components.OpeningCard
 
-private val CARD_MIN_WIDTH = 340.dp
-private val SEARCH_MIN_WIDTH = 320.dp
+private val CARD_MIN_WIDTH = 300.dp
+private val WIDE_LAYOUT_MIN_WIDTH = 600.dp
+private val SELECTOR_MIN_WIDTH = 260.dp
+private val SELECTOR_MAX_WIDTH = 340.dp
 
 @Composable
 fun SideFilter.stringLabel(): String = when (this) {
@@ -85,6 +97,10 @@ fun OpeningListScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     val context = LocalContext.current
+    val labels = remember(context) { OpeningTreeLabels(AppLanguage.isChinese(context)) }
+    val rows = remember(state.groups, state.expandedIds, state.progress) {
+        state.groups.flattenRows(state.expandedIds, state.progress)
+    }
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -96,92 +112,228 @@ fun OpeningListScreen(
         },
         floatingActionButton = {
             FloatingActionButton(onClick = {
-                // 退出当前 Activity
                 (context as? android.app.Activity)?.finish()
             }) {
                 Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Exit")
             }
         }
     ) { padding ->
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+        ) {
+            if (maxWidth >= WIDE_LAYOUT_MIN_WIDTH) {
+                val selectorWidth = (maxWidth * 0.32f).coerceIn(SELECTOR_MIN_WIDTH, SELECTOR_MAX_WIDTH)
+                Row(Modifier.fillMaxSize()) {
+                    OpeningSelectorPane(
+                        state = state,
+                        rows = rows,
+                        labels = labels,
+                        onSelectGroup = viewModel::onGroupSelect,
+                        onToggleGroup = viewModel::onGroupToggle,
+                        onToggleAll = viewModel::onToggleAllRoots,
+                        onOpeningClick = onOpeningClick,
+                        modifier = Modifier
+                            .width(selectorWidth)
+                            .fillMaxHeight(),
+                    )
+                    VerticalDivider()
+                    OpeningCardsPane(
+                        state = state,
+                        labels = labels,
+                        searchState = viewModel.searchState,
+                        onClearSearch = viewModel::onClearSearch,
+                        onSideSelect = viewModel::onSideSelected,
+                        onFilterSelect = viewModel::onFilterSelected,
+                        onOpeningClick = onOpeningClick,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                    )
+                }
+            } else {
+                Column(Modifier.fillMaxSize()) {
+                    OpeningSelectorPane(
+                        state = state,
+                        rows = rows,
+                        labels = labels,
+                        onSelectGroup = viewModel::onGroupSelect,
+                        onToggleGroup = viewModel::onGroupToggle,
+                        onToggleAll = viewModel::onToggleAllRoots,
+                        onOpeningClick = onOpeningClick,
+                        modifier = Modifier
+                            .weight(0.38f)
+                            .fillMaxWidth(),
+                    )
+                    HorizontalDivider()
+                    OpeningCardsPane(
+                        state = state,
+                        labels = labels,
+                        searchState = viewModel.searchState,
+                        onClearSearch = viewModel::onClearSearch,
+                        onSideSelect = viewModel::onSideSelected,
+                        onFilterSelect = viewModel::onFilterSelected,
+                        onOpeningClick = onOpeningClick,
+                        modifier = Modifier
+                            .weight(0.62f)
+                            .fillMaxWidth(),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun OpeningSelectorPane(
+    state: OpeningListUiState,
+    rows: List<OpeningTreeRow>,
+    labels: OpeningTreeLabels,
+    onSelectGroup: (String?) -> Unit,
+    onToggleGroup: (String) -> Unit,
+    onToggleAll: () -> Unit,
+    onOpeningClick: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = labels.selectorTitle,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(
+                onClick = onToggleAll,
+                contentPadding = PaddingValues(horizontal = 8.dp),
+            ) {
+                Text(
+                    text = if (state.expandedIds.isEmpty()) labels.expandAll else labels.collapseAll,
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
+        }
+        LazyColumn(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+            contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 2.dp, bottom = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            item(key = "all-openings") {
+                AllOpeningsRow(
+                    count = state.allCount,
+                    labels = labels,
+                    selected = state.selectedGroup == null,
+                    onClick = { onSelectGroup(null) },
+                )
+            }
+            items(
+                items = rows,
+                key = { it.key },
+                contentType = { row -> if (row is OpeningTreeRow.Group) 0 else 1 },
+            ) { row ->
+                when (row) {
+                    is OpeningTreeRow.Group -> OpeningGroupRow(
+                        row = row,
+                        labels = labels,
+                        selected = row.group.id == state.selectedGroupId,
+                        onSelect = { onSelectGroup(row.group.id) },
+                        onToggle = { onToggleGroup(row.group.id) },
+                    )
+
+                    is OpeningTreeRow.Item -> OpeningTreeLeafRow(
+                        row = row,
+                        labels = labels,
+                        onClick = { onOpeningClick(row.opening.id) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun OpeningCardsPane(
+    state: OpeningListUiState,
+    labels: OpeningTreeLabels,
+    searchState: TextFieldState,
+    onClearSearch: () -> Unit,
+    onSideSelect: (SideFilter) -> Unit,
+    onFilterSelect: (OpeningFilter) -> Unit,
+    onOpeningClick: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 16.dp, top = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            SearchField(
+                state = searchState,
+                onClear = onClearSearch,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            ChipRow(
+                options = SideFilter.entries,
+                selected = state.criteria.side,
+                labelComposable = { it.stringLabel() },
+                onSelect = onSideSelect,
+            )
+            ChipRow(
+                options = OpeningFilter.entries,
+                selected = state.criteria.filter,
+                labelComposable = { it.stringLabel() },
+                onSelect = onFilterSelect,
+            )
+            Text(
+                text = summaryText(state, labels),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+            )
+        }
         LazyVerticalGrid(
             columns = GridCells.Adaptive(CARD_MIN_WIDTH),
-            modifier = Modifier.padding(padding),
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
             contentPadding = PaddingValues(16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                SearchAndFilters(
-                    searchState = viewModel.searchState,
-                    state = state,
-                    onClearSearch = viewModel::onClearSearch,
-                    onSideSelect = viewModel::onSideSelected,
-                    onFilterSelect = viewModel::onFilterSelected,
-                )
-            }
             if (state.isLoading) {
-                item(span = { GridItemSpan(maxLineSpan) }) { LoadingRow() }
+                item(span = { GridItemSpan(maxLineSpan) }, key = "loading") { LoadingRow() }
             }
-            items(state.items, key = { it.opening.id }) { item ->
+            items(items = state.cards, key = { it.id }) { opening ->
                 OpeningCard(
-                    opening = item.opening,
-                    progress = item.progress,
-                    onClick = { onOpeningClick(item.opening.id) },
+                    opening = opening,
+                    progress = state.progress[opening.id],
+                    onClick = { onOpeningClick(opening.id) },
                 )
             }
-            if (state.items.isEmpty()) {
-                item(span = { GridItemSpan(maxLineSpan) }) { EmptyResult(state.criteria) }
+            if (state.cards.isEmpty() && !state.isLoading) {
+                item(span = { GridItemSpan(maxLineSpan) }, key = "empty") { EmptyResult(state.criteria) }
             }
         }
     }
 }
 
 @Composable
-private fun SearchAndFilters(
-    searchState: TextFieldState,
-    state: OpeningListUiState,
-    onClearSearch: () -> Unit,
-    onSideSelect: (SideFilter) -> Unit,
-    onFilterSelect: (OpeningFilter) -> Unit,
-) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            SearchField(
-                state = searchState,
-                onClear = onClearSearch,
-                modifier = Modifier.widthIn(min = SEARCH_MIN_WIDTH).weight(1f),
-            )
-        }
-        ChipRow(
-            options = SideFilter.entries,
-            selected = state.criteria.side,
-            labelComposable = { it.stringLabel() },
-            onSelect = onSideSelect,
-        )
-        ChipRow(
-            options = OpeningFilter.entries,
-            selected = state.criteria.filter,
-            labelComposable = { it.stringLabel() },
-            onSelect = onFilterSelect,
-        )
-        Text(
-            text = summaryText(state),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 4.dp),
-        )
-    }
-}
-
-@Composable
-private fun summaryText(state: OpeningListUiState): String {
-    val matches = "%,d".format(LocalLocale.current.platformLocale, state.items.size)
-    val total = "%,d".format(LocalLocale.current.platformLocale, state.totalCount)
-    val base = "$matches / $total openings"
-    return if (state.isLoading) "$base · loading openings.json…" else base
+private fun summaryText(state: OpeningListUiState, labels: OpeningTreeLabels): String {
+    val locale = LocalLocale.current.platformLocale
+    val matches = "%,d".format(locale, state.matchCount)
+    if (state.isSearching) return labels.searchSummary(matches)
+    val total = "%,d".format(locale, state.scopeCount)
+    return labels.summary(matches, total)
 }
 
 @Composable
