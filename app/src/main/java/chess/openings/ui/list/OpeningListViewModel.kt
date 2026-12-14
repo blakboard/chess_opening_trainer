@@ -1,8 +1,5 @@
 package chess.openings.ui.list
 
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.clearText
-import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import chess.openings.data.Opening
@@ -51,22 +48,14 @@ fun OpeningFilter.matches(opening: Opening): Boolean = when (this) {
 data class OpeningCriteria(
     val filter: OpeningFilter = OpeningFilter.ANY,
     val side: SideFilter = SideFilter.ALL,
-    val searchText: String = "",
 ) {
-    fun matches(opening: Opening): Boolean =
-        filter.matches(opening) && side.matches(opening) && matchesSearch(opening)
-
-    private fun matchesSearch(opening: Opening): Boolean =
-        searchText.isBlank() ||
-                opening.name.contains(searchText, ignoreCase = true) ||
-                opening.eco?.contains(searchText, ignoreCase = true) == true ||
-                opening.lines.any { it.san.contains(searchText, ignoreCase = true) }
+    fun matches(opening: Opening): Boolean = filter.matches(opening) && side.matches(opening)
 }
 
 /**
  * The screen is split in two: the selector on the left walks [groups], the card
- * grid on the right shows [cards] — the openings of the selected group, or the
- * search hits, always narrowed by the side and first-move chips.
+ * grid on the right shows [cards] — the openings of the selected group, always
+ * narrowed by the side and first-move chips.
  */
 data class OpeningListUiState(
     val criteria: OpeningCriteria,
@@ -76,7 +65,6 @@ data class OpeningListUiState(
     val cards: List<Opening> = emptyList(),
     val expandedIds: Set<String> = emptySet(),
     val progress: Map<String, OpeningProgress> = emptyMap(),
-    val isSearching: Boolean = false,
     val matchCount: Int = 0,
     val scopeCount: Int = 0,
     val allCount: Int = 0,
@@ -91,15 +79,12 @@ private data class LibraryState(
 )
 
 class OpeningListViewModel(private val repository: OpeningRepository) : ViewModel() {
-    val searchState = TextFieldState()
     private val sideFilter = MutableStateFlow(SideFilter.ALL)
     private val moveFilter = MutableStateFlow(OpeningFilter.ANY)
     private val expandedGroups = MutableStateFlow<Set<String>>(emptySet())
     private val selectedGroup = MutableStateFlow<String?>(null)
-    private val searchText = snapshotFlow { searchState.text.toString().trim() }
-
-    private val criteria = combine(sideFilter, moveFilter, searchText) { side, move, text ->
-        OpeningCriteria(filter = move, side = side, searchText = text)
+    private val criteria = combine(sideFilter, moveFilter) { side, move ->
+        OpeningCriteria(filter = move, side = side)
     }
 
     private val library = combine(
@@ -140,10 +125,6 @@ class OpeningListViewModel(private val repository: OpeningRepository) : ViewMode
         sideFilter.value = selected
     }
 
-    fun onClearSearch() {
-        searchState.clearText()
-    }
-
     fun onGroupToggle(groupId: String) {
         expandedGroups.update { current ->
             if (groupId in current) current - groupId else current + groupId
@@ -174,11 +155,8 @@ class OpeningListViewModel(private val repository: OpeningRepository) : ViewMode
         val scope = state.openings.filter { criteria.side.matches(it) && criteria.filter.matches(it) }
         val groups = OpeningTree.build(scope)
         val selected = selectedGroupId?.let { groups.findGroup(it) }
-        val searching = criteria.searchText.isNotBlank()
 
-        val pool = if (searching) scope else selected?.openingsDeep() ?: scope
-        val cards = pool
-            .filter(criteria::matches)
+        val cards = (selected?.openingsDeep() ?: scope)
             .sortedWith(compareByDescending<Opening> { it.popularity ?: 0 }.thenBy { it.name.lowercase() })
 
         return OpeningListUiState(
@@ -189,9 +167,8 @@ class OpeningListViewModel(private val repository: OpeningRepository) : ViewMode
             cards = cards,
             expandedIds = expanded,
             progress = state.progress,
-            isSearching = searching,
             matchCount = cards.size,
-            scopeCount = if (searching) cards.size else selected?.count ?: scope.size,
+            scopeCount = selected?.count ?: scope.size,
             allCount = scope.size,
             isLoading = state.isLoading,
         )

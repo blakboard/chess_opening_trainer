@@ -59,10 +59,18 @@
     <string name="side_filter_all">所有</string>
     <string name="side_filter_white">执白</string>
     <string name="side_filter_black">执黑</string>
-    <string name="search_hint_opening">按名称、ECO 或着法搜索，如 Najdorf</string>
     <string name="loading_openings_json">Reading openings.json…</string>
-    <string name="no_openings_found">没有找到开局</string>
-    <string name="empty_result_msg">在 %2$s 中找不到「%1$s」，试试别的名称、着法，或切换筛选器。</string>
+        <string name="eco_search_entry_title">按 ECO 搜索</string>
+    <string name="eco_search_entry_subtitle">五条线，A00–E99</string>
+    <string name="eco_search_title">按 ECO 搜索</string>
+    <string name="eco_search_hint">拖动某条线选择代码，点下方开局进入学习或训练。</string>
+    <string name="eco_browse_openings">此代码下有 %1$d 个开局</string>
+    <string name="eco_browse_hint">点一个开始学习或训练。</string>
+    <string name="eco_browse_count">ECO %1$s · %2$d 个开局</string>
+    <string name="eco_browse_empty">本库暂无 %1$s 的开局</string>
+    <string name="eco_browse_empty_hint">试试同一行的邻近数字。</string>
+    <string name="empty_result_hint">当前筛选下没有开局，换个执棋方或第一步试试。</string>
+<string name="no_openings_found">没有找到开局</string>
     <string name="tab_puzzles">谜题</string>
     <string name="tab_openings">开局</string>
 

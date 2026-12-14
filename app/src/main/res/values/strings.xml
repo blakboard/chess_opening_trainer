@@ -62,10 +62,18 @@
     <string name="card_lines_plural">%1$s · %2$d lines</string>
 
 
-    <string name="search_hint_opening">Search by name, ECO or move, e.g. Najdorf</string>
     <string name="loading_openings_json">Reading openings.json…</string>
-    <string name="no_openings_found">No openings found</string>
-    <string name="empty_result_msg">Nothing matches "%1$s" in %2$s. Try another name or move, or switch the filter.</string>
+        <string name="eco_search_entry_title">Search by ECO</string>
+    <string name="eco_search_entry_subtitle">Five lines, A00–E99</string>
+    <string name="eco_search_title">Search by ECO</string>
+    <string name="eco_search_hint">Drag a line to pick its code. Tap an opening below to study or train it.</string>
+    <string name="eco_browse_openings">%1$d openings for this code</string>
+    <string name="eco_browse_hint">Tap one to study or train.</string>
+    <string name="eco_browse_count">ECO %1$s · %2$d openings</string>
+    <string name="eco_browse_empty">No openings for %1$s yet</string>
+    <string name="eco_browse_empty_hint">Try a neighbouring number on the same line.</string>
+    <string name="empty_result_hint">Nothing matches these filters. Try another side or first move.</string>
+<string name="no_openings_found">No openings found</string>
 
     <!-- The two tabs on every screen. -->
     <string name="tab_puzzles">Puzzles</string>

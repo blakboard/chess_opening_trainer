@@ -24,12 +24,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import chess.openings.AppContainer
 import chess.openings.ui.components.AppTopBar
+import chess.openings.ui.eco.EcoBrowseScreen
 import chess.openings.ui.list.OpeningListScreen
 import chess.openings.ui.practice.PracticeScreen
 import chess.openings.ui.study.StudyScreen
 
 private object Routes {
     const val LIST = "list"
+    const val ECO = "eco"
     const val STUDY = "study/{$OPENING_ID_ARGUMENT}"
     const val PRACTICE = "practice/{$OPENING_ID_ARGUMENT}"
 
@@ -42,7 +44,16 @@ private object Routes {
 fun AppNavHost(navController: NavHostController = rememberNavController()) {
     NavHost(navController = navController, startDestination = Routes.LIST) {
         composable(Routes.LIST) {
-            OpeningListScreen(onOpeningClick = { navController.navigate(Routes.study(it)) })
+            OpeningListScreen(
+                onOpeningClick = { navController.navigate(Routes.study(it)) },
+                onEcoSearch = { navController.navigate(Routes.ECO) },
+            )
+        }
+        composable(Routes.ECO) {
+            EcoBrowseScreen(
+                onBack = { navController.popBackStack() },
+                onOpeningClick = { navController.navigate(Routes.study(it)) },
+            )
         }
         composable(Routes.STUDY) { entry ->
             OpeningGate(entry, onBack = { navController.popBackStack() }) {

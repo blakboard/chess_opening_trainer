@@ -1,5 +1,6 @@
 package chess.openings.ui.list
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -19,12 +20,10 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Done
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -33,11 +32,9 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -92,6 +89,7 @@ fun OpeningCriteria.displayLabel(): String {
 @Composable
 fun OpeningListScreen(
     onOpeningClick: (String) -> Unit,
+    onEcoSearch: () -> Unit,
     viewModel: OpeningListViewModel = viewModel { OpeningListViewModel(AppContainer.repository) },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -142,8 +140,7 @@ fun OpeningListScreen(
                     OpeningCardsPane(
                         state = state,
                         labels = labels,
-                        searchState = viewModel.searchState,
-                        onClearSearch = viewModel::onClearSearch,
+                        onEcoSearch = onEcoSearch,
                         onSideSelect = viewModel::onSideSelected,
                         onFilterSelect = viewModel::onFilterSelected,
                         onOpeningClick = onOpeningClick,
@@ -170,8 +167,7 @@ fun OpeningListScreen(
                     OpeningCardsPane(
                         state = state,
                         labels = labels,
-                        searchState = viewModel.searchState,
-                        onClearSearch = viewModel::onClearSearch,
+                        onEcoSearch = onEcoSearch,
                         onSideSelect = viewModel::onSideSelected,
                         onFilterSelect = viewModel::onFilterSelected,
                         onOpeningClick = onOpeningClick,
@@ -263,8 +259,7 @@ private fun OpeningSelectorPane(
 private fun OpeningCardsPane(
     state: OpeningListUiState,
     labels: OpeningTreeLabels,
-    searchState: TextFieldState,
-    onClearSearch: () -> Unit,
+    onEcoSearch: () -> Unit,
     onSideSelect: (SideFilter) -> Unit,
     onFilterSelect: (OpeningFilter) -> Unit,
     onOpeningClick: (String) -> Unit,
@@ -277,9 +272,8 @@ private fun OpeningCardsPane(
                 .padding(start = 16.dp, end = 16.dp, top = 10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            SearchField(
-                state = searchState,
-                onClear = onClearSearch,
+            EcoSearchEntry(
+                onClick = onEcoSearch,
                 modifier = Modifier.fillMaxWidth(),
             )
             ChipRow(
@@ -321,7 +315,7 @@ private fun OpeningCardsPane(
                 )
             }
             if (state.cards.isEmpty() && !state.isLoading) {
-                item(span = { GridItemSpan(maxLineSpan) }, key = "empty") { EmptyResult(state.criteria) }
+                item(span = { GridItemSpan(maxLineSpan) }, key = "empty") { EmptyResult() }
             }
         }
     }
@@ -331,7 +325,6 @@ private fun OpeningCardsPane(
 private fun summaryText(state: OpeningListUiState, labels: OpeningTreeLabels): String {
     val locale = LocalLocale.current.platformLocale
     val matches = "%,d".format(locale, state.matchCount)
-    if (state.isSearching) return labels.searchSummary(matches)
     val total = "%,d".format(locale, state.scopeCount)
     return labels.summary(matches, total)
 }
@@ -369,25 +362,42 @@ private fun <T> ChipRow(
 }
 
 @Composable
-private fun SearchField(state: TextFieldState, onClear: () -> Unit, modifier: Modifier = Modifier) {
-    OutlinedTextField(
-        state = state,
+private fun EcoSearchEntry(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        onClick = onClick,
         modifier = modifier,
-        placeholder = { Text(stringResource(R.string.search_hint_opening)) },
-        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-        trailingIcon = {
-            if (state.text.isNotEmpty()) {
-                IconButton(onClick = onClear) { Icon(Icons.Filled.Clear, contentDescription = "Clear search") }
-            }
-        },
-        lineLimits = TextFieldLineLimits.SingleLine,
         shape = CircleShape,
-        colors = OutlinedTextFieldDefaults.colors(
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-        ),
-    )
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Row(
+            modifier = Modifier.padding(start = 18.dp, end = 14.dp, top = 10.dp, bottom = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                Icons.Filled.Search,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.eco_search_entry_title),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    stringResource(R.string.eco_search_entry_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(
+                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }
 
 @Composable
@@ -407,7 +417,7 @@ private fun LoadingRow() {
 }
 
 @Composable
-private fun EmptyResult(criteria: OpeningCriteria) {
+private fun EmptyResult() {
     Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -421,11 +431,7 @@ private fun EmptyResult(criteria: OpeningCriteria) {
         )
         Text(stringResource(R.string.no_openings_found), style = MaterialTheme.typography.titleMedium)
         Text(
-            text = stringResource(
-                R.string.empty_result_msg,
-                criteria.searchText,
-                criteria.displayLabel()
-            ),
+            text = stringResource(R.string.empty_result_hint),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

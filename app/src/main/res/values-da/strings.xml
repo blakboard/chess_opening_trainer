@@ -53,10 +53,8 @@
     <string name="card_side_black">Play as Black</string>
     <string name="card_lines_single">%1$s · 1 line</string>
     <string name="card_lines_plural">%1$s · %2$d lines</string>
-    <string name="search_hint_opening">Search by name, ECO or move, e.g. Najdorf</string>
     <string name="loading_openings_json">Reading openings.json…</string>
     <string name="no_openings_found">No openings found</string>
-    <string name="empty_result_msg">Nothing matches %1$s in %2$s. Try another name or move, or switch the filter.</string>
     <string name="tab_puzzles">Opgaver</string>
     <string name="tab_openings">Åbninger</string>
 

@@ -1,6 +1,7 @@
 package chess.openings.ui.list
 
 import chess.openings.data.OpeningCatalog
+import chess.openings.model.PieceColor
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -9,25 +10,19 @@ class OpeningCriteriaTest {
         OpeningCatalog.OPENINGS.filter(criteria::matches).map { it.id }
 
     @Test
-    fun searchMatchesNameIgnoringCase() {
-        assertEquals(listOf("sicilian-najdorf"), matchingIds(OpeningCriteria(searchText = "najdorf")))
+    fun defaultCriteriaKeepsEveryOpening() {
+        assertEquals(OpeningCatalog.OPENINGS.size, matchingIds(OpeningCriteria()).size)
     }
 
     @Test
-    fun searchMatchesMovesInTheLine() {
-        assertEquals(listOf("london"), matchingIds(OpeningCriteria(searchText = "Bf4")))
+    fun sideFilterKeepsOnlyOpeningsForThatSide() {
+        val expected = OpeningCatalog.OPENINGS.filter { it.side == PieceColor.WHITE }.map { it.id }
+        assertEquals(expected, matchingIds(OpeningCriteria(side = SideFilter.WHITE)))
     }
 
     @Test
-    fun searchCombinesWithTheFirstMoveFilter() {
-        assertEquals(
-            listOf("qgd", "kings-indian", "london"),
-            matchingIds(OpeningCriteria(filter = OpeningFilter.D4, searchText = "Nf3")),
-        )
-    }
-
-    @Test
-    fun blankSearchKeepsEveryOpening() {
-        assertEquals(OpeningCatalog.OPENINGS.size, matchingIds(OpeningCriteria(searchText = "")).size)
+    fun firstMoveFilterKeepsOnlyOpeningsStartingWithThatMove() {
+        val expected = OpeningCatalog.OPENINGS.filter { it.firstMove == "e2e4" }.map { it.id }
+        assertEquals(expected, matchingIds(OpeningCriteria(filter = OpeningFilter.E4)))
     }
 }
