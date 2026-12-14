@@ -51,7 +51,6 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
         }
         composable(Routes.ECO) {
             EcoBrowseScreen(
-                onBack = { navController.popBackStack() },
                 onOpeningClick = { navController.navigate(Routes.study(it)) },
             )
         }

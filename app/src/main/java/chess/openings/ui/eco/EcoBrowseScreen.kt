@@ -22,8 +22,10 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -56,16 +59,27 @@ private val WIDE_LAYOUT_MIN_WIDTH = 600.dp
 private val LINES_MIN_WIDTH = 320.dp
 private val LINES_MAX_WIDTH = 420.dp
 private val LINE_SHAPE = RoundedCornerShape(16.dp)
+private val GRID_BOTTOM_PADDING = 88.dp
 
 @Composable
 fun EcoBrowseScreen(
-    onBack: () -> Unit,
     onOpeningClick: (String) -> Unit,
     viewModel: EcoBrowseViewModel = viewModel { EcoBrowseViewModel(AppContainer.repository) },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
-    Scaffold(topBar = { AppTopBar(stringResource(R.string.eco_search_title), onBack) }) { padding ->
+    Scaffold(
+        topBar = { AppTopBar(stringResource(R.string.eco_search_title)) },
+        floatingActionButton = {
+            FloatingActionButton(onClick = { (context as? android.app.Activity)?.finish() }) {
+                Icon(
+                    Icons.AutoMirrored.Filled.ExitToApp,
+                    contentDescription = stringResource(R.string.exit),
+                )
+            }
+        },
+    ) { padding ->
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
@@ -257,7 +271,7 @@ private fun EcoResultPane(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth(),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = GRID_BOTTOM_PADDING),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
